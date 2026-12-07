@@ -1,6 +1,10 @@
 # Finance Lab
 
-Finance Lab réunit la recherche de titres et le backtesting de portefeuilles dans un espace local. Les deux moteurs utilisent le même serveur, le même navigateur et une recherche commune par nom, ticker ou ISIN. Une liste de suivi permet d’envoyer une cotation vers sa fiche, son analyse ou une simulation.
+Finance Lab est un atelier local de recherche financière et de simulation de portefeuilles. Il réunit **Zen Europe**, consacré à l’analyse de titres, et **QuantBacktest**, consacré au test de stratégies sur des cours historiques.
+
+Recherchez une société par nom, ticker ou ISIN, puis sélectionnez la cotation qui vous intéresse. Depuis la liste de suivi, vous pouvez ouvrir sa fiche, lancer une analyse ou préremplir une simulation. Les trois espaces fonctionnent dans le même onglet et la liste s’exporte en CSV.
+
+![Accueil de Finance Lab avec une recherche de titres et une liste de suivi](docs/finance-lab.png)
 
 ## Démarrer
 
@@ -38,9 +42,13 @@ Les connexions facultatives à Kronos, Finance Toolkit, FinRL, Wealthfolio et à
 
 ## Architecture
 
-`lancer.py` démarre un serveur Uvicorn local. FastAPI expose les deux moteurs, et Streamlit est monté sous `/analyse/` dans le même processus. Le portail conserve ses routes historiques. Les routes de Finance 2 et ses fichiers statiques vivent sous `/simulations/`. L’interface, les graphiques et les polices utilitaires sont servis par l’application. Les dépendances proviennent de `requirements.lock`. [Documentation de st.App](https://docs.streamlit.io/1.65.0/develop/api-reference/server/st.app).
+Le projet part de deux applications Python. J’ai conservé leurs moteurs d’analyse et de simulation, puis j’ai regroupé le démarrage, la recherche de titres et la navigation. La cotation sélectionnée circule entre les espaces avec son ticker et sa place de cotation.
 
-## Vérifier et publier
+- `lancer.py` lance Uvicorn. `workspace_server.py` monte les deux applications FastAPI et Streamlit dans un seul processus. Le portail conserve ses routes, Streamlit répond sous `/analyse/` et le simulateur sous `/simulations/`. [Documentation de st.App](https://docs.streamlit.io/1.65.0/develop/api-reference/server/st.app)
+- `apps/finance1/` contient Zen Europe, les analyses Streamlit et la recherche d’actifs partagée. `apps/finance2/` contient le moteur de backtesting et son interface JavaScript.
+- Les fichiers d’interface sont servis localement. Le lanceur installe les versions et empreintes de dépendances depuis `requirements.lock` pour reproduire l’environnement.
+
+## Vérification
 
 ```bash
 python -m pip install 'pytest>=8,<10' 'httpx>=0.28,<1'
@@ -48,8 +56,10 @@ python -m pytest -q
 python -m pytest -q -m network -o addopts=''
 ```
 
-Le test `network` contacte un fournisseur public. Le workflow GitHub Actions lance la suite locale à chaque push ou pull request. Voir [le relevé de validation](docs/validation.md) pour les parcours et les limites de vérification.
+Sur macOS, 172 tests locaux et un test sur données de marché ont réussi. Les parcours principaux ont aussi été testés dans Chromium en affichage ordinateur et mobile. Le workflow GitHub Actions exécute la suite locale sur Python 3.11 et 3.12. [Relevé de validation par fonctionnalité](docs/validation.md)
 
-Le déploiement GitHub concerne les sources et les tests. Une instance utilisable tourne sur un hôte Python. L’accès par défaut est local, car le tableau de bord utilise les services et le trousseau de l’ordinateur qui l’exécute.
+Le serveur écoute sur `127.0.0.1` par défaut. Les environnements, rapports, bases locales et secrets restent sur la machine. Finance Lab sert à la recherche et à l’apprentissage.
 
-Les environnements, données, rapports et secrets restent hors du dépôt. Finance Lab sert à la recherche et à l’apprentissage.
+## Crédits
+
+Projet de Julien Corrio, développé et documenté avec l’aide de GPTAI. [Licence du projet](LICENSE)
