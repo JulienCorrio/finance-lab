@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research Platform & Screener · Zen Europe</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-research">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow">Recherche européenne · cours si disponibles, ratios non vérifiés</p>
+      <h1>Recherche d’actifs et screener</h1>
+      <p class="intro">
+        Consultez les dernières clôtures disponibles en recherchant une société par son nom, son ticker ou son code ISIN.
+      </p>
+    </div>
+    <!-- TICKER SEARCH BAR -->
+    <div class="panel" style="padding:1.5rem; margin-bottom:2rem;">
+      <label for="ticker-input">Nom de société, ticker ou ISIN</label>
+      <form id="ticker-search-form" class="ticker-search-form" role="search">
+        <input type="search" id="ticker-input" placeholder="Air Liquide, AAPL, FR0000121014"
+          autocomplete="off" spellcheck="false" maxlength="120" aria-controls="ticker-matches">
+        <button type="submit" class="btn btn-hero">Rechercher</button>
+      </form>
+      <p id="ticker-search-status" class="disclaimer" role="status" aria-live="polite"></p>
+      <ul id="ticker-matches" class="ticker-matches" aria-label="Cotations trouvées" hidden></ul>
+    </div>
+
+    <!-- STOCK PROFILE CARD -->
+    <div class="panel" id="stock-profile-panel" hidden>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <h2 id="stock-name" style="font-size:1.6rem;">Chargement…</h2>
+            <span class="hc-tag" id="stock-symbol">—</span>
+          </div>
+          <p id="stock-meta" style="color:var(--text-muted); font-size:0.9rem; margin-top:0.35rem;">
+            —
+          </p>
+        </div>
+        <div style="text-align:right;">
+          <div class="num" id="stock-price" style="font-size:2rem; font-weight:800; color:var(--text-main);">—</div>
+          <div id="stock-change">—</div>
+        </div>
+      </div>
+      <p id="stock-data-note" class="disclaimer" role="status"></p>
+
+      <!-- MULTIPLES STRIP -->
+      <dl class="jfigs" style="grid-template-columns:repeat(5, 1fr); margin-bottom:1.5rem;">
+        <div><dt>P/E</dt><dd class="num" id="m-pe">—</dd></div>
+        <div><dt>EV / EBITDA</dt><dd class="num" id="m-evebitda">—</dd></div>
+        <div><dt>Marge opérationnelle</dt><dd class="num" id="m-opmargin">—</dd></div>
+        <div><dt>ROCE</dt><dd class="num" id="m-roce">—</dd></div>
+        <div><dt>Dette nette / fonds propres</dt><dd class="num" id="m-de">—</dd></div>
+      </dl>
+
+      <!-- STOCK PRICE CHART -->
+      <div id="stock-chart" style="width:100%; height:260px; margin-bottom:1.5rem;"></div>
+
+      <!-- ACTION BUTTONS -->
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <a class="btn btn-hero" id="btn-dcf" href="quant-lab.html#valuation">Valorisation DCF</a>
+        <a class="btn btn-hero-ghost" id="btn-tech" href="/advanced">Analyse technique avancée</a>
+        <a class="btn btn-hero-ghost" id="btn-qs" href="quant-lab.html#quantstats">Rapport QuantStats</a>
+        <a class="btn btn-hero-ghost" id="btn-monte-carlo" href="integrations.html?symbol=ASML.AS">Simuler Monte Carlo</a>
+        <a class="btn btn-hero-ghost" id="btn-kronos" href="quant-lab.html?ticker=ASML.AS#kronos">Prévision Chronos / Kronos</a>
+      </div>
+    </div>
+
+    <!-- FINANCIAL STATEMENTS -->
+    <div class="panel">
+      <h2>États financiers (EUR millions)</h2>
+      <div class="table-wrap">
+        <table class="zen-table" id="fin-table">
+          <thead>
+            <tr>
+              <th>Fiscal Year</th>
+              <th>Revenue (€m)</th>
+              <th>Operating Income (€m)</th>
+              <th>Net Income (€m)</th>
+              <th>Free Cash Flow (€m)</th>
+              <th>Total Debt (€m)</th>
+              <th>Cash & Eq (€m)</th>
+            </tr>
+          </thead>
+          <tbody id="fin-tbody">
+            <tr><td colspan="7">Aucun état financier vérifié n’est connecté dans cette version.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EUROPEAN SCREENER -->
+    <div class="panel">
+      <h2>Univers européen · dernières clôtures</h2>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.5rem;">
+        Liste des sociétés suivies et dernière clôture reçue. Les ratios et classements fondamentaux ne sont pas calculés.
+      </p>
+      <div class="table-wrap">
+        <p id="screener-data-note" class="disclaimer" role="status">Chargement du screener…</p>
+        <table class="zen-table" id="screener-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Company</th>
+              <th>Country</th>
+              <th>Sector</th>
+              <th>Dernière clôture</th>
+              <th>Variation de clôture</th>
+            </tr>
+          </thead>
+          <tbody id="screener-tbody">
+            <!-- Populated via API -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Les fiches affichent le statut et la provenance reçus de l’API. Les états financiers vérifiés ne sont pas encore disponibles.</p>
+    </div>
+  </footer>
+
+  <script src="js/echarts.min.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    const searchInput = document.getElementById("ticker-input");
+    const searchStatus = document.getElementById("ticker-search-status");
+    const searchMatches = document.getElementById("ticker-matches");
+    let activeLookup;
+
+    function clearMatches() {
+      searchMatches.replaceChildren();
+      searchMatches.hidden = true;
+    }
+
+    async function readJSON(url, signal) {
+      const response = await fetch(url, { signal });
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${response.status}`);
+      return data;
+    }
+
+    async function searchStock(query) {
+      activeLookup?.abort();
+      clearMatches();
+      if (!query) {
+        searchStatus.textContent = "Saisissez un nom de société, un ticker ou un code ISIN.";
+        return;
+      }
+
+      activeLookup = new AbortController();
+      const { signal } = activeLookup;
+      searchStatus.textContent = "Recherche de la cotation…";
+      try {
+        const { matches, automatic, provider_unavailable: offline } = await readJSON(
+          `/api/stocks/search?q=${encodeURIComponent(query)}`, signal
+        );
+        if (signal.aborted) return;
+        if (automatic && matches.length === 1) {
+          await loadStock(matches[0], signal);
+        } else if (matches.length) {
+          searchStatus.textContent = matches.length > 1 ? "Choisissez la cotation à afficher." : "Confirmez la cotation proposée.";
+          for (const match of matches) {
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = [match.name, match.symbol, match.exchange].filter(Boolean).join(" · ");
+            button.addEventListener("click", () => {
+              searchInput.value = match.symbol;
+              clearMatches();
+              void loadStock(match, signal);
+            });
+            item.append(button);
+            searchMatches.append(item);
+          }
+          searchMatches.hidden = false;
+        } else {
+          searchStatus.textContent = offline
+            ? "La recherche externe est indisponible. Réessayez ou saisissez le ticker exact."
+            : "Aucun actif trouvé. Vérifiez le nom, le ticker ou le code ISIN.";
+        }
+      } catch (error) {
+        if (!signal.aborted) searchStatus.textContent = `Recherche indisponible : ${error.message}`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const urlParams = new URLSearchParams(window.location.search);
+      searchInput.value = urlParams.get("ticker") || "ASML.AS";
+      if (urlParams.get("exact") === "1") {
+        activeLookup = new AbortController();
+        const match = window.history.state?.asset;
+        const symbol = searchInput.value.trim();
+        void loadStock(match?.symbol === symbol ? match : {symbol, name: symbol}, activeLookup.signal);
+      } else {
+        void searchStock(searchInput.value.trim());
+      }
+
+      document.getElementById("ticker-search-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        void searchStock(searchInput.value.trim());
+      });
+      searchInput.addEventListener("input", () => {
+        activeLookup?.abort();
+        clearMatches();
+        searchStatus.textContent = "";
+      });
+      window.addEventListener("resize", () => {
+        window.echarts.getInstanceByDom?.(document.getElementById("stock-chart"))?.resize();
+      });
+
+      // Load screener table
+      fetch("/api/screener")
+        .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+        .then(data => {
+          const tbody = document.getElementById("screener-tbody");
+          tbody.innerHTML = "";
+          document.getElementById("screener-data-note").textContent = data[0]?.data_status === "observed_market_data"
+            ? `${data[0]?.data_source || "Yahoo Finance"} · dernières clôtures reçues. Les ratios et classements fondamentaux ne sont pas calculés.`
+            : "Aucune cotation réelle reçue ; les valeurs synthétiques de secours ne sont pas affichées. Les ratios fondamentaux restent indisponibles.";
+          data.forEach(stk => {
+            const tr = document.createElement("tr");
+            const price = Number.isFinite(stk.price)
+              ? `${new Intl.NumberFormat("fr-FR", {minimumFractionDigits:2, maximumFractionDigits:4}).format(stk.price)} ${stk.currency || ""}`.trim()
+              : "—";
+            const change = Number.isFinite(stk.change_pct)
+              ? `${stk.change_pct > 0 ? "+" : ""}${stk.change_pct.toLocaleString("fr-FR", {maximumFractionDigits:2})}%`
+              : "—";
+            tr.innerHTML = `
+              <td><a href="research.html?ticker=${stk.symbol}" style="font-weight:700; color:var(--brand-primary);">${stk.symbol}</a></td>
+              <td>${stk.name}</td>
+              <td>${stk.country}</td>
+              <td>${stk.sector}</td>
+              <td class="num">${price}</td>
+              <td class="${Number.isFinite(stk.change_pct) ? (stk.change_pct >= 0 ? "delta pos" : "delta neg") : ""}">${change}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(error => {
+          document.getElementById("screener-data-note").textContent = `Screener indisponible : ${error.message}`;
+          document.getElementById("screener-tbody").innerHTML = '<tr><td colspan="6">Aucune réponse du screener.</td></tr>';
+        });
+    });
+
+    async function loadStock(match, signal) {
+      searchStatus.textContent = `Chargement de la fiche ${match.symbol}…`;
+      try {
+          const ticker = encodeURIComponent(match.symbol);
+          const data = await readJSON(`/api/stock/${ticker}?exact=true`, signal);
+          if (signal.aborted) return;
+          if (data.error) throw new Error(data.error);
+          document.getElementById("stock-profile-panel").hidden = false;
+          document.getElementById("stock-name").innerText = data.name === data.symbol ? match.name : data.name;
+          document.getElementById("stock-symbol").innerText = data.symbol;
+          document.getElementById("stock-meta").innerText = [
+            data.exchange || match.exchange, data.sector, data.country,
+            data.isin && `ISIN ${data.isin}`, data.currency,
+          ].filter(Boolean).join(" · ");
+          document.getElementById("stock-data-note").textContent = data.data_note || "Source de données non précisée.";
+          document.getElementById("btn-monte-carlo").href = `integrations.html?symbol=${ticker}&exact=1`;
+          document.getElementById("btn-tech").href = `/advanced?ticker=${ticker}`;
+          document.getElementById("btn-kronos").href = `quant-lab.html?ticker=${ticker}&exact=1#kronos`;
+          document.getElementById("btn-dcf").href = data.has_dcf_preset
+            ? `quant-lab.html?ticker=${ticker}&exact=1#valuation`
+            : `/advanced?ticker=${ticker}`;
+          document.getElementById("btn-qs").href = `quant-lab.html?ticker=${ticker}&exact=1#quantstats`;
+          document.getElementById("stock-price").innerText = Number.isFinite(data.price)
+            ? `${new Intl.NumberFormat('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:4}).format(data.price)} ${data.currency || ''}`.trim()
+            : 'Cours indisponible';
+          document.getElementById("stock-change").innerText = Number.isFinite(data.change_pct)
+            ? `${data.change_pct >= 0 ? '+' : ''}${data.change_pct}% (variation de clôture)`
+            : 'Variation indisponible';
+          document.getElementById("m-pe").innerText = Number.isFinite(data.pe) ? `${data.pe}x` : 'N/D';
+          document.getElementById("m-evebitda").innerText = Number.isFinite(data.ev_ebitda) ? `${data.ev_ebitda}x` : 'N/D';
+          document.getElementById("m-opmargin").innerText = Number.isFinite(data.operating_margin) ? `${data.operating_margin}%` : 'N/D';
+          document.getElementById("m-roce").innerText = Number.isFinite(data.roce) ? `${data.roce}%` : 'N/D';
+          document.getElementById("m-de").innerText = Number.isFinite(data.debt_equity) ? `${data.debt_equity}x` : 'N/D';
+
+          renderStockChart(data.price_history);
+          searchStatus.textContent = `Fiche affichée : ${data.symbol}.`;
+          const url = new URL(window.location.href);
+          url.searchParams.set("ticker", data.symbol);
+          url.searchParams.set("exact", "1");
+          window.history.replaceState({asset: match}, "", url);
+      } catch (error) {
+        if (!signal.aborted) searchStatus.textContent = `Fiche indisponible : ${error.message}`;
+      }
+    }
+
+    function renderStockChart(history) {
+      const chartDom = document.getElementById('stock-chart');
+      if (!chartDom || !history) return;
+      if (!Array.isArray(history.dates) || history.dates.length < 2 || !Array.isArray(history.prices) || history.prices.length < 2) {
+        window.echarts.getInstanceByDom?.(chartDom)?.dispose();
+        chartDom.textContent = "Aucune série de cours réelle n’a été reçue.";
+        return;
+      }
+      if (!window.echarts.getInstanceByDom?.(chartDom)) chartDom.replaceChildren();
+      const chart = chartFor(chartDom);
+      chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', textStyle: { fontFamily: 'monospace' } },
+        grid: { top: 15, right: 20, bottom: 25, left: 45 },
+        xAxis: { type: 'category', data: history.dates, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+        yAxis: { type: 'value', splitLine: { lineStyle: { color: '#303735', type: 'dashed' } }, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+        series: [{
+          name: 'Cours de clôture',
+          type: 'line',
+          data: history.prices,
+          areaStyle: { color: 'rgba(45, 212, 191, 0.15)' },
+          lineStyle: { color: '#54dfc3', width: 2 },
+          showSymbol: false
+        }]
+      });
+    }
+  </script>
+</body>
+</html>

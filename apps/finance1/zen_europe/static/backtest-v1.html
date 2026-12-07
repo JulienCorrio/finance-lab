@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtest Optimisé & Monte Carlo · Zen Europe</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-backtest">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow">Simulation de scénarios · hypothèses visibles</p>
+      <h1>Scénarios Zen Europe & Monte Carlo</h1>
+      <p class="intro">
+        Les trajectoires ci-dessous sont générées par un modèle synthétique à partir d'hypothèses paramétrées. Elles ne constituent pas un backtest historique et ne mesurent pas une performance réalisée.
+      </p>
+    </div>
+    <p id="backtest-data-note" class="disclaimer" role="status" aria-live="polite">Les résultats sont des simulations reproductibles, pas des données de marché observées.</p>
+
+    <!-- CONFIGURATION DU BACKTEST -->
+    <div class="panel" style="margin-bottom:2rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h2>Paramètres & Profil d'Optimisation du Portefeuille</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">
+            Sélectionnez les hypothèses de rendement, de risque, de dividendes et de coûts pour recalculer la trajectoire simulée.
+          </p>
+        </div>
+        <button class="btn btn-hero-ghost" onclick="downloadBacktestCSV()" style="font-size:0.82rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Télécharger les Données du Backtest (CSV)
+        </button>
+      </div>
+
+      <form id="backtest-form" onsubmit="handleRunCustomBacktest(event)" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1.25rem;">
+        <!-- DATE DE DEBUT -->
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">
+            Date / Année de Début
+          </label>
+          <select id="bt-start-year" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="2017">2017 (Cycle complet 9.6 ans)</option>
+            <option value="2018">2018 (Cycle complet 8.6 ans)</option>
+            <option value="2019" selected>2019 (Baseline Zen v1 - 7.6 ans)</option>
+            <option value="2020">2020 (Crash COVID & reprise)</option>
+            <option value="2021">2021 (Régime post-pandémie)</option>
+            <option value="2022">2022 (Choc de taux & inflation)</option>
+          </select>
+        </div>
+
+        <!-- PROFIL D'OPTIMISATION DE PORTEFEUILLE -->
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">
+            Profil d'Optimisation du Portefeuille
+          </label>
+          <select id="bt-profile" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="max_sharpe" selected>Max Sharpe (Qualité Dynamique Zen v1)</option>
+            <option value="min_volatility">Minimiser la Volatilité (Variance Minimale / Plus Faible Risque)</option>
+            <option value="max_return">Maximiser le Rendement (Momentum & Croissance Agressive)</option>
+            <option value="risk_parity">Parité des Risques (Contribution Égale au Risque)</option>
+            <option value="equal_weight">Équipondéré (1/N Benchmark)</option>
+          </select>
+        </div>
+
+        <!-- DIVIDENDES -->
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">
+            Traitement des Dividendes
+          </label>
+          <select id="bt-dividends" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="true" selected>Dividendes Réinvestis (Total Return TRI)</option>
+            <option value="false">Dividendes Non Réinvestis (Price Return PR)</option>
+          </select>
+        </div>
+
+        <!-- BIAIS DU SURVIVANT -->
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">
+            Biais du Survivant (Survivorship Bias)
+          </label>
+          <select id="bt-survivorship" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="survivorship_free" selected>Sans majoration synthétique de survivance</option>
+            <option value="with_survivorship_bias">Avec majoration synthétique de survivance</option>
+          </select>
+        </div>
+
+        <!-- SIMULATIONS MONTE CARLO -->
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">
+            Trajectoires Monte Carlo
+          </label>
+          <select id="bt-mc-sims" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="500" selected>500 trajectoires simulées</option>
+            <option value="1000">1 000 trajectoires simulées</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="bt-cost-bps" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Coût de rééquilibrage (pb)</label>
+          <input id="bt-cost-bps" type="number" min="0" max="500" step="5" value="25" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+          <small>Hypothèse par trimestre, pour un rééquilibrage de 100 % du portefeuille.</small>
+        </div>
+
+        <!-- BOUTON D'EXECUTION -->
+        <div style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn btn-hero" style="width:100%; justify-content:center; padding:0.75rem;">
+            ⚡ Exécuter le Backtest Optimisé
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- METRIQUES CLES FIGURINES -->
+    <dl class="jfigs" style="grid-template-columns:repeat(5, 1fr); margin-bottom: 2rem;">
+      <div><dt>CAGR simulé — stratégie</dt><dd class="num" id="m-cagr">—</dd></div>
+      <div><dt>CAGR simulé — indice</dt><dd class="num" id="m-bench">—</dd></div>
+      <div><dt>CAGR simulé — CAC 40</dt><dd class="num" id="m-cac">—</dd></div>
+      <div><dt>Volatilité simulée</dt><dd class="num" id="m-vol">—</dd></div>
+      <div><dt>Drawdown simulé</dt><dd class="num" id="m-mdd">—</dd></div>
+    </dl>
+
+    <dl class="jfigs" style="grid-template-columns:repeat(5, 1fr); margin-bottom: 2rem;">
+      <div><dt>Sharpe simulé</dt><dd class="num" id="m-sharpe">—</dd></div>
+      <div><dt>Sortino simulé</dt><dd class="num" id="m-sortino">—</dd></div>
+      <div><dt>Calmar simulé</dt><dd class="num" id="m-calmar">—</dd></div>
+      <div><dt>Écart de CAGR simulé</dt><dd class="num" id="m-alpha">—</dd></div>
+      <div><dt>Win rate simulé</dt><dd class="num" id="m-winrate">—</dd></div>
+    </dl>
+
+    <!-- ===================================================================== -->
+    <!-- RAPPORT INTÉGRAL QUANTSTATS DU BACKTEST (OPTION 3 ZEN EUROPE)          -->
+    <!-- ===================================================================== -->
+    <div class="panel" style="margin-bottom:2.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <span class="badge" style="background:rgba(45, 212, 191, 0.15); color:var(--brand-primary); font-weight:700; padding:0.35rem 0.75rem; border-radius:6px; font-size:0.8rem; text-transform:uppercase;">
+            Rapport QuantStats du scénario synthétique
+          </span>
+          <h2 style="margin:0.5rem 0 0.25rem 0;">Métriques QuantStats calculées sur des trajectoires synthétiques</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin:0;">
+            Ces métriques décrivent les séries simulées, pas des performances observées. Le rapport visuel, la matrice mensuelle et les drawdowns sont recalculés pour le scénario choisi.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-hero-ghost" onclick="downloadBacktestQuantStatsCSV()" style="font-size:0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger les Métriques QuantStats (CSV)
+          </button>
+          <a class="btn btn-hero" id="bt-qs-html-btn" hidden target="_blank" style="font-size:0.82rem;">
+            Ouvrir Tear Sheet HTML Dédié ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- TEAR SHEET GRAPHIQUE OFFICIEL QUANTSTATS INTEGRE DANS LA PAGE -->
+      <div style="margin-bottom:2.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="margin:0; color:var(--text-main);">Rapport QuantStats du scénario simulé</h3>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Généré avec periods_per_year=252 et taux sans risque OAT/Bund 3.12%</span>
+        </div>
+        <div style="width:100%; height:2400px; border:1px solid var(--border-color); border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 4px 20px rgba(0,0,0,0.25);">
+          <iframe id="bt-qs-iframe" title="Rapport QuantStats du backtest" sandbox="" style="width:100%; height:100%; border:none;"></iframe>
+        </div>
+      </div>
+
+      <!-- RECHERCHE RAPIDE PARMI TOUTES LES 81 METRIQUES -->
+      <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <strong style="color:var(--text-main); font-size:0.95rem;">Tableaux Détaillés des 81 Métriques QuantStats du Backtest</strong>
+          <span style="font-size:0.8rem; color:var(--text-muted); display:block;">Recherche instantanée ou consultation thématique par catégorie</span>
+        </div>
+        <input type="text" id="bt-qs-filter" placeholder="Filtrer une métrique (ex: Sharpe, Ulcer, VaR, Omega, Calmar, Sortino...)" oninput="filterBacktestMetrics(this.value)"
+          style="padding:0.5rem 0.85rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-size:0.82rem; min-width:280px;">
+      </div>
+
+      <!-- MASTER TABLE FOR ALL 81 METRICS WHEN FILTERING OR FULL VIEW -->
+      <div id="bt-qs-all-container" style="display:none; margin-bottom:2rem;" class="jcard">
+        <h4 style="font-size:0.88rem; color:var(--brand-primary); margin-bottom:0.75rem;">Résultats de la Recherche (Toutes les 81 Métriques)</h4>
+        <div class="table-wrap">
+          <table class="zen-table" style="font-size:0.82rem;">
+            <thead><tr><th>Métrique QuantStats</th><th>Stratégie simulée</th><th>Benchmark synthétique</th></tr></thead>
+            <tbody id="bt-qs-table-all"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LES 7 TABLEAUX CATEGORISES DES 81 METRIQUES -->
+      <div id="bt-qs-categories-container">
+        <!-- LIGNE 1 : PARAMETRES & RENTABILITE -->
+        <div class="backtest-grid" style="margin-bottom:1.5rem;">
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--brand-primary); margin-bottom:0.75rem;">1. Paramètres & Horizon de Calcul</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-params"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--success); margin-bottom:0.75rem;">2. Rentabilité & Ratios d'Efficience</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-perf"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIGNE 2 : DRAWDOWN & VOLATILITE -->
+        <div class="backtest-grid" style="margin-bottom:1.5rem;">
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--danger); margin-bottom:0.75rem;">3. Risque de Baisse & Drawdown</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-dd"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--brand-accent); margin-bottom:0.75rem;">4. Volatilité & Queues Extrêmes</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-vol"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIGNE 3 : TRADES & HORIZONS -->
+        <div class="backtest-grid" style="margin-bottom:1.5rem;">
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--text-main); margin-bottom:0.75rem;">5. Statistiques des Trades & Gains</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-trades"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--text-main); margin-bottom:0.75rem;">6. Horizons & Rendements Périodiques</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-horizons"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIGNE 4 : FACTEURS DE MARCHE -->
+        <div style="display:grid; grid-template-columns:1fr; gap:1.5rem; margin-bottom:1.5rem;">
+          <div class="jcard">
+            <h4 style="font-size:0.88rem; color:var(--brand-primary); margin-bottom:0.75rem;">7. Facteurs de Marché & Sensibilités (Greeks)</h4>
+            <div class="table-wrap">
+              <table class="zen-table" style="font-size:0.82rem;">
+                <thead><tr><th>Métrique</th><th>Stratégie Zen</th><th>Benchmark</th></tr></thead>
+                <tbody id="bt-qs-table-market"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP MENSUELLE QUANTSTATS -->
+      <div class="jcard" style="margin-bottom:1.75rem;">
+        <h4 style="margin-bottom:1rem; color:var(--text-main);">Matrice des Rendements Mensuels du Backtest (%) · QuantStats</h4>
+        <div class="table-wrap">
+          <table class="zen-table" style="font-size:0.8rem; text-align:center;">
+            <thead>
+              <tr>
+                <th>Année</th><th>Jan</th><th>Fév</th><th>Mar</th><th>Avr</th><th>Mai</th><th>Juin</th>
+                <th>Juil</th><th>Août</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Déc</th><th>Total Année</th>
+              </tr>
+            </thead>
+            <tbody id="bt-qs-monthly-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TOP 10 DES PIRES DRAWDOWN PERIODS -->
+      <div class="jcard" style="margin-bottom:1rem;">
+        <h4 style="margin-bottom:0.75rem; color:var(--text-main);">Historique des 10 Plus Fortes Baisses (QuantStats Drawdown Details)</h4>
+        <div class="table-wrap">
+          <table class="zen-table" style="font-size:0.82rem;">
+            <thead>
+              <tr>
+                <th>Début</th><th>Creux (Valley)</th><th>Récupération (End)</th><th>Durée (Jours)</th><th>Perte Maximale</th>
+              </tr>
+            </thead>
+            <tbody id="bt-qs-dd-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAPHIQUE D'EQUITY & DRAWDOWN -->
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+        <h2 id="chart-title">Évolution Simulée pour 100 € Investis (Échelle Log)</h2>
+        <span class="badge" id="chart-badge" style="background:rgba(45, 212, 191, 0.15); color:var(--brand-primary); font-weight:600; padding:0.3rem 0.6rem; border-radius:6px; font-size:0.8rem;">
+          Indice de référence synthétique · hypothèse de rendement total
+        </span>
+      </div>
+      <div id="full-equity-chart" style="width:100%; height:340px; margin-bottom:1.5rem;"></div>
+      <div id="drawdown-chart" style="width:100%; height:160px;"></div>
+    </div>
+
+    <!-- FAISCEAU STOCHASTIQUE DE MONTE CARLO (FAN CHART) -->
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+        <div>
+          <h2>Simulation Stochastique de Monte Carlo (Faisceau de Probabilités)</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">
+            Intervalles de confiance probabilistes : du 5e centile (scénario pessimiste) au 95e centile (scénario haussier).
+          </p>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:0.85rem; color:var(--text-muted);">Centile du scénario :</span>
+          <strong id="mc-rank-badge" style="color:var(--brand-primary); font-size:1.1rem; margin-left:0.35rem;">—</strong>
+        </div>
+      </div>
+      <div id="monte-carlo-chart" style="width:100%; height:320px;"></div>
+    </div>
+
+    <!-- CARTE D'ANALYSE DU BIAIS DU SURVIVANT -->
+    <div class="panel" id="survivor-card" style="border-left:4px solid var(--brand-primary); background:rgba(45, 212, 191, 0.04);">
+      <h3 style="margin-bottom:0.5rem; color:var(--brand-primary);">Intégrité des Données : Maîtrise du Biais du Survivant</h3>
+      <p id="survivor-explanation" style="font-size:0.9rem; line-height:1.6; color:var(--text-main); margin-bottom:0.75rem;"></p>
+      <div style="display:flex; gap:1.5rem; font-size:0.85rem; color:var(--text-muted);">
+        <div>Majoration synthétique appliquée : <strong id="survivor-spread" style="color:var(--brand-accent);">0,00 % / an</strong></div>
+        <div>Couverture point-in-time : <strong>non disponible ; aucune archive historique survivorship-free n'est connectée</strong></div>
+      </div>
+    </div>
+
+    <!-- RENDEMENTS ANNUELS DETAILLES (YEAR-BY-YEAR) -->
+    <div class="panel">
+      <h2>Détail des Rendements Annuels Simulés</h2>
+      <div class="table-wrap">
+        <table class="zen-table">
+          <thead>
+            <tr>
+              <th>Année</th>
+              <th>Stratégie simulée (%)</th>
+              <th>Benchmark européen simulé (%)</th>
+              <th>CAC 40 simulé (%)</th>
+              <th>Écart annuel simulé (%)</th>
+            </tr>
+          </thead>
+          <tbody id="annual-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FACTOR ATTRIBUTION & LUCK TEST -->
+    <div class="backtest-grid" style="margin-bottom:2.5rem;">
+      <!-- FACTOR ATTRIBUTION -->
+      <div class="panel" style="margin-bottom:0;">
+        <h2>Attribution factorielle</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+          Non disponible : aucune série de facteurs historiques vérifiée n’est fournie par le projet.
+        </p>
+        <div class="table-wrap">
+          <table class="zen-table">
+            <thead>
+              <tr><th>Facteur</th><th>Bêta</th><th>t-stat</th><th>Significativité</th></tr>
+            </thead>
+            <tbody id="factor-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MONTE CARLO LUCK TEST -->
+      <div class="panel" style="margin-bottom:0;">
+        <h2>Centile dans les trajectoires Monte Carlo</h2>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+          Position de la trajectoire synthétique parmi les chemins générés avec les mêmes hypothèses. Ce n’est pas un test de compétence ou d’alpha.
+        </p>
+        <dl class="jfigs" style="margin-bottom:1.5rem;">
+          <div><dt>Centile simulé</dt><dd class="num" id="luck-percentile">—</dd></div>
+          <div><dt>Médiane des simulations</dt><dd class="num" id="luck-median">—</dd></div>
+          <div><dt>Meilleure simulation</dt><dd class="num" id="luck-best">—</dd></div>
+          <div><dt>Pire simulation</dt><dd class="num" id="luck-worst">—</dd></div>
+        </dl>
+        <p id="luck-summary-text" style="font-size:0.88rem; color:var(--text-main); line-height:1.6;">
+          Comparaison de scénarios synthétiques ; elle ne constitue pas un test de significativité statistique sur des observations de marché.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Simulation synthétique. Aucune performance historique, archive point-in-time ou attribution factorielle vérifiée n’est disponible.</p>
+    </div>
+  </footer>
+
+  <script src="js/echarts.min.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    let eqChartInstance = null;
+    let ddChartInstance = null;
+    let mcChartInstance = null;
+
+    let currentBacktestAllMetrics = [];
+
+    function populateBTMetricsTable(tbodyId, metricsList) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!metricsList || metricsList.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3' style='color:var(--text-muted); text-align:center;'>Données non disponibles</td></tr>";
+        return;
+      }
+      metricsList.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${item.metric}</strong></td>
+          <td class="num" style="color:var(--brand-primary); font-weight:700;">${item.strategy}</td>
+          <td class="num" style="color:var(--text-muted);">${item.benchmark}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function filterBacktestMetrics(query) {
+      const q = (query || "").trim().toLowerCase();
+      const allContainer = document.getElementById("bt-qs-all-container");
+      const catContainer = document.getElementById("bt-qs-categories-container");
+      const tbodyAll = document.getElementById("bt-qs-table-all");
+
+      if (!q) {
+        if (allContainer) allContainer.style.display = "none";
+        if (catContainer) catContainer.style.display = "block";
+        return;
+      }
+
+      if (allContainer) allContainer.style.display = "block";
+      if (catContainer) catContainer.style.display = "none";
+
+      const filtered = currentBacktestAllMetrics.filter(m => 
+        m.metric.toLowerCase().includes(q) || 
+        m.strategy.toLowerCase().includes(q) || 
+        m.benchmark.toLowerCase().includes(q)
+      );
+
+      populateBTMetricsTable("bt-qs-table-all", filtered);
+    }
+
+    function downloadBacktestQuantStatsCSV() {
+      const startYear = document.getElementById("bt-start-year").value;
+      const profile = document.getElementById("bt-profile").value;
+      const divs = document.getElementById("bt-dividends").value;
+      const surv = document.getElementById("bt-survivorship").value;
+      const cost = document.getElementById("bt-cost-bps").value;
+      window.location.href = `/api/export/backtest-quantstats-csv?start_year=${startYear}&optimization_profile=${profile}&reinvest_dividends=${divs}&survivorship_mode=${surv}&transaction_cost_bps=${cost}`;
+    }
+
+    function renderBacktestData(data) {
+      const m = data.metrics;
+      document.getElementById("m-cagr").innerText = (m.strategy_cagr > 0 ? "+" : "") + m.strategy_cagr + "%";
+      document.getElementById("m-bench").innerText = (m.benchmark_cagr > 0 ? "+" : "") + m.benchmark_cagr + "%";
+      document.getElementById("m-cac").innerText = (m.cac40_cagr > 0 ? "+" : "") + m.cac40_cagr + "%";
+      document.getElementById("m-vol").innerText = (m.annualized_volatility ?? "—") + "%";
+      document.getElementById("m-mdd").innerText = m.strategy_max_drawdown + "%";
+
+      document.getElementById("m-sharpe").innerText = m.sharpe_ratio;
+      document.getElementById("m-sortino").innerText = m.sortino_ratio;
+      document.getElementById("m-calmar").innerText = m.calmar_ratio;
+      document.getElementById("m-alpha").innerText = (m.factor_alpha_annual > 0 ? "+" : "") + m.factor_alpha_annual + "%";
+      document.getElementById("m-winrate").innerText = m.rolling_12m_win_rate + "%";
+
+      // Badge
+      const isDiv = data.parameters ? data.parameters.reinvest_dividends : true;
+      const isFree = data.parameters ? data.parameters.survivorship_mode === "survivorship_free" : true;
+      document.getElementById("backtest-data-note").textContent = data.data_note || "Simulation synthétique ; aucun historique de marché observé.";
+      document.getElementById("chart-badge").innerText =
+        `${isDiv ? 'Hypothèse de dividendes réinvestis' : 'Hypothèse de prix seul'} · ${isFree ? 'sans majoration de survivance' : 'avec majoration hypothétique de survivance'}`;
+
+      // Update QuantStats Backtest Tear Sheet & Tables
+      const startYear = data.parameters ? data.parameters.start_year : 2019;
+      const profile = data.parameters ? data.parameters.optimization_profile : 'max_sharpe';
+      const divs = isDiv;
+      const surv = data.parameters ? data.parameters.survivorship_mode : 'survivorship_free';
+      const cost = data.parameters ? data.parameters.transaction_cost_bps : document.getElementById("bt-cost-bps").value;
+      const qsHtmlUrl = `/api/backtest/quantstats/html?start_year=${startYear}&optimization_profile=${profile}&reinvest_dividends=${divs}&survivorship_mode=${surv}&transaction_cost_bps=${cost}`;
+      
+      const qsIframe = document.getElementById("bt-qs-iframe");
+      qsIframe.srcdoc = data.quantstats?.html_report_content || "<p>Rapport indisponible pour cette simulation.</p>";
+      const qsBtn = document.getElementById("bt-qs-html-btn");
+      qsBtn.href = qsHtmlUrl;
+      qsBtn.hidden = !data.quantstats?.has_html_report;
+
+      if (data.quantstats) {
+        const qs = data.quantstats;
+        currentBacktestAllMetrics = qs.all_quantstats_metrics || [];
+
+        // Render categorized tables
+        if (qs.categorized_metrics) {
+          populateBTMetricsTable("bt-qs-table-params", qs.categorized_metrics.parameters);
+          populateBTMetricsTable("bt-qs-table-perf", qs.categorized_metrics.performance);
+          populateBTMetricsTable("bt-qs-table-dd", qs.categorized_metrics.drawdowns);
+          populateBTMetricsTable("bt-qs-table-vol", qs.categorized_metrics.volatility);
+          populateBTMetricsTable("bt-qs-table-trades", qs.categorized_metrics.trades);
+          populateBTMetricsTable("bt-qs-table-horizons", qs.categorized_metrics.horizons);
+          populateBTMetricsTable("bt-qs-table-market", qs.categorized_metrics.market);
+        }
+
+        // Render Monthly Heatmap Matrix
+        const mbody = document.getElementById("bt-qs-monthly-tbody");
+        if (mbody && qs.monthly_matrix) {
+          mbody.innerHTML = "";
+          qs.monthly_matrix.forEach(row => {
+            const tr = document.createElement("tr");
+            let cells = `<td><strong>${row.year}</strong></td>`;
+            row.months.forEach(mVal => {
+              const bg = mVal > 0 ? 'rgba(34, 197, 94, 0.2)' : (mVal < 0 ? 'rgba(244, 63, 94, 0.2)' : 'transparent');
+              const clr = mVal > 0 ? 'var(--success)' : (mVal < 0 ? 'var(--danger)' : 'var(--text-muted)');
+              cells += `<td style="background:${bg}; color:${clr}; font-family:var(--font-mono);">${mVal != 0 ? mVal.toFixed(1) + '%' : '—'}</td>`;
+            });
+            const eoyBg = row.eoy > 0 ? 'rgba(34, 197, 94, 0.35)' : 'rgba(244, 63, 94, 0.35)';
+            const eoyClr = row.eoy > 0 ? 'var(--success)' : 'var(--danger)';
+            cells += `<td style="background:${eoyBg}; color:${eoyClr}; font-weight:700; font-family:var(--font-mono);">${row.eoy.toFixed(1)}%</td>`;
+            tr.innerHTML = cells;
+            mbody.appendChild(tr);
+          });
+        }
+
+        // Render Top 10 Drawdowns Table
+        const ddbody = document.getElementById("bt-qs-dd-tbody");
+        if (ddbody && qs.drawdown_periods) {
+          ddbody.innerHTML = "";
+          qs.drawdown_periods.forEach(d => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${d.start}</td>
+              <td class="num">${d.valley}</td>
+              <td>${d.end}</td>
+              <td class="num">${d.days} j</td>
+              <td class="num delta neg">${d.max_drawdown}%</td>
+            `;
+            ddbody.appendChild(tr);
+          });
+        }
+      }
+
+      // Survivorship explanation
+      if (data.survivorship_impact) {
+        document.getElementById("survivor-explanation").innerText = data.survivorship_impact.explanation;
+        document.getElementById("survivor-spread").innerText = `+${data.survivorship_impact.spread_pct}% / an`;
+      }
+
+      // Annual Breakdown Table
+      const atbody = document.getElementById("annual-tbody");
+      atbody.innerHTML = "";
+      if (data.annual_breakdown) {
+        data.annual_breakdown.forEach(row => {
+          const tr = document.createElement("tr");
+          const alphaClass = row.alpha >= 0 ? "delta pos" : "delta neg";
+          tr.innerHTML = `
+            <td><strong>${row.year}</strong></td>
+            <td class="num">${row.strategy_return >= 0 ? '+' : ''}${row.strategy_return}%</td>
+            <td class="num">${row.benchmark_return >= 0 ? '+' : ''}${row.benchmark_return}%</td>
+            <td class="num">${row.cac40_return >= 0 ? '+' : ''}${row.cac40_return}%</td>
+            <td class="num ${alphaClass}">${row.alpha >= 0 ? '+' : ''}${row.alpha}%</td>
+          `;
+          atbody.appendChild(tr);
+        });
+      }
+
+      // Equity Chart
+      const ts = data.time_series_data;
+      if (!eqChartInstance) {
+        eqChartInstance = echarts.init(document.getElementById('full-equity-chart'));
+      }
+      eqChartInstance.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', textStyle: { fontFamily: 'monospace' } },
+        legend: { data: ['Stratégie simulée', 'Benchmark européen simulé', 'CAC 40 simulé'], textStyle: { color: '#9ca3af' } },
+        grid: { top: 35, right: 25, bottom: 25, left: 50 },
+        xAxis: { type: 'category', data: ts.dates, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+        yAxis: { type: 'log', splitLine: { lineStyle: { color: '#303735', type: 'dashed' } }, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+        series: [
+          { name: 'Stratégie simulée', type: 'line', data: ts.strategy, lineStyle: { color: '#54dfc3', width: 2.8 }, showSymbol: false },
+          { name: 'Benchmark européen simulé', type: 'line', data: ts.benchmark, lineStyle: { color: '#939d98', width: 1.8, type: 'dashed' }, showSymbol: false },
+          { name: 'CAC 40 simulé', type: 'line', data: ts.cac40 || ts.benchmark, lineStyle: { color: '#989f9c', width: 1.5, type: 'dotted' }, showSymbol: false }
+        ]
+      });
+
+      // Drawdown Chart
+      if (!ddChartInstance) {
+        ddChartInstance = echarts.init(document.getElementById('drawdown-chart'));
+      }
+      ddChartInstance.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', formatter: '{b}: {c}%', textStyle: { fontFamily: 'monospace' } },
+        grid: { top: 10, right: 25, bottom: 20, left: 50 },
+        xAxis: { type: 'category', data: ts.dates, show: false },
+        yAxis: { type: 'value', max: 0, min: -40, splitLine: { lineStyle: { color: '#303735' } }, axisLabel: { color: '#9ca3af', fontSize: 9, formatter: '{value}%' } },
+        series: [
+          { name: 'Drawdown', type: 'line', data: ts.drawdown, areaStyle: { color: 'rgba(244, 63, 94, 0.22)' }, lineStyle: { color: '#adb8b3', width: 1.5 }, showSymbol: false }
+        ]
+      });
+
+      // Monte Carlo Fan Chart
+      const mc = data.monte_carlo;
+      if (mc && mc.fan_chart) {
+        document.getElementById("mc-rank-badge").innerText = `${mc.percentile}e centile simulé`;
+        document.getElementById("luck-percentile").innerText = `${mc.percentile}e`;
+        document.getElementById("luck-median").innerText = `${mc.median_cagr}%`;
+        document.getElementById("luck-best").innerText = `${mc.best_cagr}%`;
+        document.getElementById("luck-worst").innerText = `${mc.worst_cagr}%`;
+        document.getElementById("luck-summary-text").textContent = `Parmi ${mc.sim_count} trajectoires synthétiques, le chemin du scénario se classe au ${mc.percentile}e centile. Ce résultat ne prouve aucune surperformance réelle.`;
+
+        if (!mcChartInstance) {
+          mcChartInstance = echarts.init(document.getElementById('monte-carlo-chart'));
+        }
+        mcChartInstance.setOption({
+          backgroundColor: 'transparent',
+          tooltip: { trigger: 'axis', textStyle: { fontFamily: 'monospace' } },
+          legend: { data: ['95e Centile (Haussier)', 'Médiane (50e)', '5e Centile (Pessimiste)', 'Trajectoire simulée'], textStyle: { color: '#9ca3af' } },
+          grid: { top: 35, right: 25, bottom: 25, left: 50 },
+          xAxis: { type: 'category', data: mc.fan_chart.dates, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+          yAxis: { type: 'log', splitLine: { lineStyle: { color: '#303735', type: 'dashed' } }, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+          series: [
+            { name: '95e Centile (Haussier)', type: 'line', data: mc.fan_chart.p95, lineStyle: { color: '#10b981', width: 1.5, type: 'dashed' }, showSymbol: false },
+            { name: 'Médiane (50e)', type: 'line', data: mc.fan_chart.p50, lineStyle: { color: '#6366f1', width: 2 }, showSymbol: false },
+            { name: '5e Centile (Pessimiste)', type: 'line', data: mc.fan_chart.p5, lineStyle: { color: '#ef4444', width: 1.5, type: 'dashed' }, showSymbol: false },
+            { name: 'Trajectoire simulée', type: 'line', data: ts.strategy, lineStyle: { color: '#54dfc3', width: 2.8 }, showSymbol: false }
+          ]
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        eqChartInstance && eqChartInstance.resize();
+        ddChartInstance && ddChartInstance.resize();
+        mcChartInstance && mcChartInstance.resize();
+      });
+    }
+
+    let backtestRequest = 0;
+    function handleRunCustomBacktest(e) {
+      const request = ++backtestRequest;
+      if (e) e.preventDefault();
+      const startYear = parseInt(document.getElementById("bt-start-year").value, 10);
+      const profile = document.getElementById("bt-profile").value;
+      const divs = document.getElementById("bt-dividends").value === "true";
+      const surv = document.getElementById("bt-survivorship").value;
+      const mcSims = parseInt(document.getElementById("bt-mc-sims").value, 10);
+      const transactionCostBps = parseFloat(document.getElementById("bt-cost-bps").value);
+
+      fetch("/api/backtest/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          start_year: startYear,
+          optimization_profile: profile,
+          reinvest_dividends: divs,
+          survivorship_mode: surv,
+          monte_carlo_sims: mcSims,
+          transaction_cost_bps: transactionCostBps
+        })
+      })
+      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+      .then(data => { if (request === backtestRequest) renderBacktestData(data); })
+      .catch(err => { if (request === backtestRequest) document.getElementById("backtest-data-note").textContent = `Simulation indisponible : ${err.message}`; });
+    }
+
+    function downloadBacktestCSV() {
+      const startYear = document.getElementById("bt-start-year").value;
+      const profile = document.getElementById("bt-profile").value;
+      const divs = document.getElementById("bt-dividends").value;
+      const surv = document.getElementById("bt-survivorship").value;
+      const cost = document.getElementById("bt-cost-bps").value;
+      window.location.href = `/api/export/backtest-csv?start_year=${startYear}&optimization_profile=${profile}&reinvest_dividends=${divs}&survivorship_mode=${surv}&transaction_cost_bps=${cost}`;
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      // Load initial custom backtest
+      handleRunCustomBacktest();
+
+      // Load factors table
+      fetch("/api/backtest/factors")
+        .then(res => res.json())
+        .then(factors => {
+          const tbody = document.getElementById("factor-tbody");
+          tbody.innerHTML = "";
+          if (!factors.length) {
+            tbody.innerHTML = '<tr><td colspan="4">Attribution non calculée : aucune série de facteurs vérifiée.</td></tr>';
+            return;
+          }
+          factors.forEach(f => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${f.factor}</strong></td>
+              <td class="num">${f.coefficient}</td>
+              <td class="num">${f.t_stat}</td>
+              <td style="color:var(--brand-primary);font-weight:700;">${f.significance}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        });
+    });
+  </script>
+</body>
+</html>

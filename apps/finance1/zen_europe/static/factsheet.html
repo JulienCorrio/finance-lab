@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factsheet · Zen Europe Strategy</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-factsheet">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow">Fiche de stratégie — hypothèses de conception</p>
+      <h1>Zen Europe</h1>
+      <p class="intro">
+        Résumé des règles envisagées. Les règles ci-dessous ne sont pas un mandat audité, et aucune performance historique vérifiée n’est disponible dans cette version.
+      </p>
+    </div>
+
+    <!-- CORE STRATEGY SPEC -->
+    <div class="panel">
+      <h2>Hypothèses de conception</h2>
+      <p class="disclaimer">Ces caractéristiques décrivent une stratégie proposée ; elles ne prouvent pas que les filtres ou contraintes ont été appliqués à un historique point-in-time.</p>
+      <div class="table-wrap">
+        <table class="zen-table">
+          <tbody>
+            <tr><td style="font-weight:700; width:30%;">Objectif envisagé</td><td>Viser une appréciation du capital à long terme au moyen d’une sélection multifactorielle systématique ; cet objectif n’est pas une performance démontrée.</td></tr>
+            <tr><td style="font-weight:700;">Universe</td><td>Liquid European equities listed on Euronext (Paris, Amsterdam, Brussels, Lisbon, Milan), Frankfurt XETRA, and London Stock Exchange.</td></tr>
+            <tr><td style="font-weight:700;">Eligibility Filters</td><td>Minimum €200k daily turnover, >=200 trading sessions in past year, non-financial (no banks/insurers), 4 unbroken profitable quarters.</td></tr>
+            <tr><td style="font-weight:700;">Scoring Model</td><td>5 equally weighted groups: Profitability stability, Sales & EPS Growth, Valuation Yields (E/P & S/P), 12-1 Momentum, Low Volatility.</td></tr>
+            <tr><td style="font-weight:700;">Portfolio Construction</td><td>Top 10-15 ranked equities, equal weighting, maximum 3 positions per industry sector, quarterly rebalancing.</td></tr>
+            <tr><td style="font-weight:700;">Benchmark envisagé</td><td>STOXX Europe 600 Total Return Index (EUR), non connecté à l’historique synthétique du module.</td></tr>
+            <tr><td style="font-weight:700;">Friction Assumptions</td><td>0.15% brokerage commission per side + 0.10% market impact slippage + local transaction taxes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>État des performances</h2>
+      <p>Aucun CAGR, ratio de Sharpe, drawdown ou classement Monte Carlo ne peut être présenté comme une performance validée sans historique de marché vérifié, univers historique complet, coûts documentés et contrôle indépendant.</p>
+      <p>La page <a href="backtest-v1.html">Backtest</a> propose des scénarios synthétiques paramétrables. Ils servent à explorer les hypothèses et ne constituent pas une preuve de rendement.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Fiche de conception. Les chiffres de performance validés ne sont pas disponibles.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

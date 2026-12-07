@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>European Morning Brief · Zen Europe</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-brief">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow" id="brief-date">Brief européen · données d'exemple</p>
+      <h1>Résumé de marché</h1>
+      <p class="intro">
+        Ce résumé illustre la mise en page du brief. Il ne reflète pas les cours, volumes, dépêches ou mouvements réels du marché.
+      </p>
+    </div>
+    <p id="brief-data-note" class="disclaimer" role="status" aria-live="polite">Chargement du brief…</p>
+
+    <!-- NARRATIVE HIGHLIGHT -->
+    <div class="panel" style="background:var(--bg-subtle); border-left:4px solid var(--brand-primary);">
+      <h3 style="margin-bottom:0.5rem; color:var(--brand-primary);">Synthèse de démonstration</h3>
+      <p id="brief-narrative" style="font-size:1rem; line-height:1.6; color:var(--text-main);">
+        En attente de la réponse de l’API du brief.
+      </p>
+    </div>
+
+    <!-- BREADTH SECTION -->
+    <div class="panel">
+      <h2>Market Breadth (STOXX Europe 600 Universe)</h2>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1rem;">
+        Advancers vs Decliners across Euronext Paris, Amsterdam, Brussels, Milan, Frankfurt XETRA and London.
+      </p>
+      
+      <div class="breadth-bar">
+        <div class="breadth-adv" id="breadth-adv" style="width: 50%;">— hausses</div>
+        <div class="breadth-dec" id="breadth-dec" style="width: 50%;">— baisses</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:0.75rem; font-size:0.85rem; color:var(--text-muted);">
+        <span>Indice : <strong style="color:var(--text-main);" id="bench-val">—</strong></span>
+        <span>Ratio hausses/baisses : <strong style="color:var(--success);" id="bench-ratio">—</strong></span>
+        <span>Stables : <strong id="bench-unc">—</strong></span>
+      </div>
+    </div>
+
+    <!-- VOLUME SURGES (>1.5x of 60-day average) -->
+    <div class="panel">
+      <h2>Activité et annonces — données d’exemple</h2>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1rem;">
+        Cette section utilise un jeu d’exemple ; aucune annonce réglementaire n’est confirmée par un flux connecté.
+      </p>
+      <div class="table-wrap">
+        <table class="zen-table">
+          <thead>
+            <tr>
+              <th>Stock</th>
+              <th>Price</th>
+              <th>Change</th>
+              <th>Volume vs 60d Avg</th>
+              <th>Theme</th>
+              <th>Filing / News Driver</th>
+            </tr>
+          </thead>
+          <tbody id="spikes-tbody">
+            <!-- Populated via API -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 52-WEEK EXTREMES & ROTATION -->
+    <div class="brief-grid" style="margin-bottom:2.5rem;">
+      <!-- 52-WEEK HIGHS & LOWS -->
+      <div class="panel" style="margin-bottom:0;">
+        <h2>52-Week Extremes</h2>
+        <div style="margin-top:1rem;">
+          <h4 style="font-size:0.85rem; color:var(--success); text-transform:uppercase; margin-bottom:0.5rem;">New 52-Week Highs</h4>
+          <ul id="highs-list" style="list-style:none; font-size:0.9rem; line-height:1.8;"></ul>
+        </div>
+        <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid var(--border-color);">
+          <h4 style="font-size:0.85rem; color:var(--danger); text-transform:uppercase; margin-bottom:0.5rem;">New 52-Week Lows</h4>
+          <ul id="lows-list" style="list-style:none; font-size:0.9rem; line-height:1.8;"></ul>
+        </div>
+      </div>
+
+      <!-- STYLE & SIZE ROTATION -->
+      <div class="panel" style="margin-bottom:0;">
+        <h2>Rotation sectorielle et styles</h2>
+        <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1rem;">
+          Relative capital flows between large caps and small caps, and factor tilts.
+        </p>
+        <div class="table-wrap">
+          <table class="zen-table">
+            <thead><tr><th>Segment</th><th>Session Move</th><th>Relative Trend</th></tr></thead>
+            <tbody>
+              <tr><td colspan="3">Aucune série sectorielle ou factorielle vérifiée n’est connectée dans cette version.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- THEMATIC STORIES -->
+    <div class="panel">
+      <h2>Thèmes d’exemple — annonces non vérifiées</h2>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:1.25rem;">
+        Ranked for focus themes: Semiconductors & AI, Aerospace & Defence, Luxury Prestige, Clean Energy, Healthcare.
+      </p>
+      <div id="thematic-container" style="display:flex; flex-direction:column; gap:1rem;"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Brief de démonstration. Aucun flux d’actualités ni de cotations en direct n’est connecté.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      fetch("/api/market/brief")
+        .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+        .then(data => {
+          document.getElementById("brief-date").innerText = `European Session · ${data.session_date}`;
+          document.getElementById("brief-narrative").innerText = data.narrative_summary;
+          document.getElementById("bench-val").innerText = `${data.benchmark_name}: ${data.benchmark_close} (${data.benchmark_return >= 0 ? '+' : ''}${data.benchmark_return}%)`;
+          document.getElementById("bench-ratio").innerText = `${data.advance_decline_ratio}x`;
+          document.getElementById("bench-unc").innerText = data.unchanged;
+          document.getElementById("brief-data-note").textContent = data.data_note || "Source de données non précisée.";
+
+          const tot = data.advancers + data.decliners;
+          const advPct = Math.round((data.advancers / tot) * 100);
+          const decPct = 100 - advPct;
+          document.getElementById("breadth-adv").style.width = `${advPct}%`;
+          document.getElementById("breadth-adv").innerText = `${data.advancers} Advancers (${advPct}%)`;
+          document.getElementById("breadth-dec").style.width = `${decPct}%`;
+          document.getElementById("breadth-dec").innerText = `${data.decliners} Decliners (${decPct}%)`;
+
+          // Spikes Table
+          const spikesTbody = document.getElementById("spikes-tbody");
+          spikesTbody.innerHTML = "";
+          data.volume_spikes.forEach(s => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><a href="research.html?ticker=${s.symbol}" style="font-weight:700; color:var(--brand-primary);">${s.symbol}</a> <span style="font-size:0.8rem; color:var(--text-muted);">(${s.name})</span></td>
+              <td class="num">${s.price}</td>
+              <td class="delta pos">${s.change_pct}</td>
+              <td class="num" style="font-weight:700; color:var(--brand-primary);">${s.volume_ratio}</td>
+              <td><span style="font-size:0.75rem; padding:0.2rem 0.5rem; border-radius:4px; background:var(--bg-subtle); border:1px solid var(--border-color);">${s.theme}</span></td>
+              <td style="font-size:0.85rem; color:var(--text-muted);">${s.driver}</td>
+            `;
+            spikesTbody.appendChild(tr);
+          });
+
+          // Highs and Lows
+          const highsUl = document.getElementById("highs-list");
+          highsUl.innerHTML = "";
+          data.highs_52w.forEach(h => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${h.symbol}</strong> ${h.name} · <span class="num">${h.price}</span> (<span class="delta pos">${h.gain_1y} 1Y</span>)`;
+            highsUl.appendChild(li);
+          });
+
+          const lowsUl = document.getElementById("lows-list");
+          lowsUl.innerHTML = "";
+          data.lows_52w.forEach(l => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${l.symbol}</strong> ${l.name} · <span class="num">${l.price}</span> (<span class="delta neg">${l.loss_1y} 1Y</span>)`;
+            lowsUl.appendChild(li);
+          });
+
+          // Thematic
+          const themDom = document.getElementById("thematic-container");
+          themDom.innerHTML = "";
+          data.thematic_items.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "jcard";
+            card.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span class="hc-tag">${item.theme}</span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">${item.source} · <strong style="color:var(--brand-primary);">${item.ticker}</strong></span>
+              </div>
+              <h4 style="font-size:1.05rem; margin-bottom:0.4rem; color:var(--text-main);">${item.headline}</h4>
+              <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.5;">${item.summary}</p>
+            `;
+            themDom.appendChild(card);
+          });
+        })
+        .catch(error => {
+          document.getElementById("brief-data-note").textContent = `Brief indisponible : ${error.message}`;
+          document.getElementById("brief-narrative").textContent = "Aucune réponse reçue du service de brief.";
+        });
+    });
+  </script>
+</body>
+</html>

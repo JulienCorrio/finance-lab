@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratoire de Recherche Quantitative · Zen Europe & Finance 1</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-quantlab">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow">Moteurs Scientifiques & Laboratoire Intégré (Finance 1)</p>
+      <h1>Laboratoire de Recherche Quantitative Européenne</h1>
+      <p class="intro">
+        Outils locaux de risque <strong>QuantStats</strong>, optimisation <strong>skfolio</strong> / <strong>Riskfolio-Lib</strong>,
+        prévision <strong>Kronos-mini</strong> et scénarios DCF. Les résultats indiquent leur source ; plusieurs fonctions utilisent des hypothèses de démonstration non vérifiées.
+      </p>
+    </div>
+
+    <!-- ONGLETS DU LABORATOIRE -->
+    <div style="display:flex; gap:0.5rem; border-bottom:1px solid var(--border-color); margin-bottom:2rem; overflow-x:auto;">
+      <button class="btn btn-hero" id="tab-btn-verdict" onclick="switchLabTab('verdict')">◈ Rapport QuantStats Complet & Verdict</button>
+      <button class="btn btn-hero-ghost" id="tab-btn-port" onclick="switchLabTab('port')">⚡ Optimisation de Portefeuille (skfolio & Riskfolio)</button>
+      <button class="btn btn-hero-ghost" id="tab-btn-kronos" onclick="switchLabTab('kronos')">📈 Prévision Chandeliers Kronos-mini</button>
+      <button class="btn btn-hero-ghost" id="tab-btn-dcf" onclick="switchLabTab('dcf')">🏛️ Scénario DCF & taux indicatifs</button>
+      <button class="btn btn-hero-ghost" id="tab-btn-export" onclick="switchLabTab('export')">📦 Télécharger les Données</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. RAPPORT QUANTSTATS INTEGRAL & VERDICT QUANTITATIF                  -->
+    <!-- ===================================================================== -->
+    <div class="panel" id="tab-content-verdict">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h2>Rapport Intégral QuantStats & Verdict Quantitatif</h2>
+            <p style="color:var(--text-muted); font-size:0.85rem;">
+            Les métriques sont calculées sur les rendements disponibles. Une note sous le rapport indique si l'historique est observé ou synthétique.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-hero-ghost" onclick="downloadQuantStatsCSV()" style="font-size:0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger les Métriques (CSV)
+          </button>
+          <a class="btn btn-hero" id="qs-html-download-btn" hidden target="_blank" style="font-size:0.82rem;">
+            Ouvrir Tear Sheet HTML Dédié ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- BARRE DE RECHERCHE ET ACTIONS PHARES -->
+      <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:12px; padding:1.25rem; margin-bottom:1.75rem;">
+        <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <input type="text" id="qs-ticker" value="ASML.AS" placeholder="Ticker (ex: MC.PA, ASML.AS, SAP.DE...)"
+            style="flex:1; min-width:200px; padding:0.65rem 1rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-family:var(--font-mono); font-weight:600;">
+          <select id="qs-bench" style="padding:0.65rem 1rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="^STOXX" selected>Benchmark : STOXX Europe 600 (^STOXX)</option>
+            <option value="^FCHI">Benchmark : CAC 40 Total Return (^FCHI)</option>
+            <option value="^GDAXI">Benchmark : DAX 40 Performance (^GDAXI)</option>
+          </select>
+          <button class="btn btn-hero" onclick="loadStockQuantVerdict()" style="padding:0.65rem 1.25rem;">
+            ⚡ Lancer l'Analyse & Rendre Tout le Rapport
+          </button>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; font-size:0.8rem; color:var(--text-muted);">
+          <span>Valeurs phares d'Europe :</span>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('ASML.AS')">ASML</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('MC.PA')">LVMH</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('SAP.DE')">SAP</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('SU.PA')">Schneider</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('SAF.PA')">Safran</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('RMS.PA')">Hermès</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('NOVO-B.CO')">Novo Nordisk</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('RACE.MI')">Ferrari</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('TTE.PA')">TotalEnergies</button>
+          <button type="button" class="btn btn-hero-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="quickSelectTicker('AI.PA')">Air Liquide</button>
+        </div>
+      </div>
+
+      <!-- LE VERDICT QUANTITATIF ZEN -->
+      <div class="jcard" id="verdict-card" style="border:1px solid rgba(45, 212, 191, 0.35); background:rgba(45, 212, 191, 0.05); margin-bottom:2rem; padding:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1.5rem; margin-bottom:1.25rem;">
+          <div>
+            <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:700;">Verdict Quantitatif Zen Europe</span>
+            <h3 id="verdict-badge" style="font-size:1.4rem; color:var(--brand-primary); margin:0.35rem 0 0.5rem 0;">En attente du calcul</h3>
+            <p id="verdict-summary" style="font-size:0.92rem; color:var(--text-main); line-height:1.6; max-width:780px;">
+              Chargement du verdict et des métriques complètes de QuantStats...
+            </p>
+          </div>
+          <div style="text-align:center; min-width:130px; background:var(--bg-card); padding:1rem; border-radius:10px; border:1px solid var(--border-color);">
+            <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.25rem;">SCORE QUANT</div>
+            <div id="verdict-score" style="font-size:2.2rem; font-weight:800; color:var(--brand-primary); font-family:var(--font-mono);">
+              —
+            </div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Rang Relatif</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:1rem; border-top:1px solid var(--border-color); padding-top:1.25rem;">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Alpha & Surperformance</div>
+            <div id="v-score-alpha" style="font-size:1.15rem; font-weight:700; color:var(--text-main);">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Efficience Rendement/Risque</div>
+            <div id="v-score-risk" style="font-size:1.15rem; font-weight:700; color:var(--text-main);">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Consistance des Gains</div>
+            <div id="v-score-consistency" style="font-size:1.15rem; font-weight:700; color:var(--text-main);">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">Protection du Capital (Tails)</div>
+            <div id="v-score-tail" style="font-size:1.15rem; font-weight:700; color:var(--text-main);">—</div>
+          </div>
+        </div>
+      </div>
+
+      <p id="quant-data-note" class="disclaimer" role="status" aria-live="polite">Lancez une analyse pour connaître la source et l'état des données.</p>
+
+      <!-- =================================================================== -->
+      <!-- SECTION RAPPORT VISUEL OFFICIEL QUANTSTATS (INTEGRE DANS LA PAGE)   -->
+      <!-- =================================================================== -->
+      <div style="margin-bottom:2.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <h3 style="margin:0; color:var(--text-main);">Rapport QuantStats calculé sur la série reçue</h3>
+          <span style="font-size:0.8rem; color:var(--text-muted);">Tous les graphiques, courbes et distributions QuantStats</span>
+        </div>
+        <div style="width:100%; height:2400px; border:1px solid var(--border-color); border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 4px 20px rgba(0,0,0,0.25);">
+          <iframe id="qs-iframe" title="Rapport QuantStats" sandbox="" style="width:100%; height:100%; border:none;"></iframe>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SECTION TABLEAUX DETAILLES DES 80+ METRIQUES QUANTSTATS             -->
+      <!-- =================================================================== -->
+      <!-- =================================================================== -->
+      <!-- SECTION TABLEAUX DETAILLES DES 81 METRIQUES QUANTSTATS              -->
+      <!-- =================================================================== -->
+      <div style="margin-bottom:2rem;">
+        <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:1rem 1.25rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h3 style="margin:0 0 0.25rem 0; color:var(--text-main);">Tableaux Détaillés des 81 Métriques de QuantStats</h3>
+            <span style="font-size:0.82rem; color:var(--text-muted); display:block;">Les 81 indicateurs sans exception, répartis par catégories avec recherche instantanée.</span>
+          </div>
+          <input type="text" id="qs-filter" placeholder="Rechercher une métrique (ex: Sharpe, Ulcer, VaR, Omega, Calmar, Sortino...)" oninput="filterQuantStatsMetrics(this.value)"
+            style="padding:0.5rem 0.85rem; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main); font-size:0.82rem; min-width:280px;">
+        </div>
+
+        <!-- MASTER TABLE FOR ALL 81 METRICS WHEN FILTERING -->
+        <div id="qs-all-container" style="display:none; margin-bottom:2rem;" class="jcard">
+          <h4 style="font-size:0.88rem; color:var(--brand-primary); margin-bottom:0.75rem;">Résultats de la Recherche (Toutes les 81 Métriques)</h4>
+          <div class="table-wrap">
+            <table class="zen-table" style="font-size:0.82rem;">
+              <thead><tr><th>Métrique QuantStats</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+              <tbody id="qs-table-all"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TABLEAUX EN 2 COLONNES -->
+        <div id="qs-categories-container">
+          <!-- 1. PARAMETRES & RENTABILITE -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--brand-primary); margin-bottom:0.75rem;">1. Paramètres & Horizon d'Analyse</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-params"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--success); margin-bottom:0.75rem;">2. Rentabilité & Ratios d'Efficience</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-perf"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. DRAWDOWN & VOLATILITE -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--danger); margin-bottom:0.75rem;">3. Risque de Baisse & Drawdown</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-dd"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--brand-accent); margin-bottom:0.75rem;">4. Volatilité & Queues Extrêmes</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-vol"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. TRADES & HORIZONS -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--text-main); margin-bottom:0.75rem;">5. Statistiques des Trades & Gains</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-trades"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--text-main); margin-bottom:0.75rem;">6. Horizons & Rendements Périodiques</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-horizons"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. FACTEURS DE MARCHE -->
+          <div style="display:grid; grid-template-columns:1fr; gap:1.5rem; margin-bottom:1.5rem;">
+            <div class="jcard">
+              <h4 style="font-size:0.88rem; color:var(--brand-primary); margin-bottom:0.75rem;">7. Facteurs de Marché (Greeks)</h4>
+              <div class="table-wrap">
+                <table class="zen-table" style="font-size:0.82rem;">
+                  <thead><tr><th>Métrique</th><th>Stratégie</th><th>Benchmark</th></tr></thead>
+                  <tbody id="qs-table-market"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP MENSUELLE QUANTSTATS -->
+      <div class="jcard" style="margin-bottom:1.75rem;">
+        <h4 style="margin-bottom:1rem; color:var(--text-main);">Matrice des Rendements Mensuels (%)</h4>
+        <div class="table-wrap">
+          <table class="zen-table" style="font-size:0.8rem; text-align:center;">
+            <thead>
+              <tr>
+                <th>Année</th><th>Jan</th><th>Fév</th><th>Mar</th><th>Avr</th><th>Mai</th><th>Juin</th>
+                <th>Juil</th><th>Août</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Déc</th><th>Total Année</th>
+              </tr>
+            </thead>
+            <tbody id="qs-monthly-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TOP 10 DES PIRES DRAWDOWN PERIODS -->
+      <div class="jcard" style="margin-bottom:1.5rem;">
+        <h4 style="margin-bottom:0.75rem; color:var(--text-main);">Historique des 10 Plus Fortes Baisses (Drawdown Analysis)</h4>
+        <div class="table-wrap">
+          <table class="zen-table" style="font-size:0.82rem;">
+            <thead>
+              <tr>
+                <th>Début</th><th>Creux (Valley)</th><th>Récupération (End)</th><th>Durée (Jours)</th><th>Perte Maximale</th>
+              </tr>
+            </thead>
+            <tbody id="qs-dd-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. OPTIMISATION DE PORTEFEUILLE (SKFOLIO & RISKFOLIO-LIB)             -->
+    <!-- ===================================================================== -->
+    <div class="panel" id="tab-content-port" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h2>Optimiseur de Portefeuille Mathématique (skfolio & Riskfolio-Lib)</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">
+            Solveurs d'allocation quantitative sous contraintes de risque et de poids maximum par actif.
+          </p>
+        </div>
+        <button class="btn btn-hero-ghost" onclick="downloadPortfolioCSV()" style="font-size:0.82rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Télécharger l'Allocation (CSV)
+        </button>
+      </div>
+
+      <form id="opt-form" onsubmit="handleRunOptimization(event)" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1.25rem; margin-bottom:2rem;">
+        <div style="grid-column: span 3;">
+          <label for="opt-tickers" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">
+            Actifs du portefeuille (séparés par une virgule)
+          </label>
+          <input type="text" id="opt-tickers" value="ASML.AS, MC.PA, SAP.DE, SU.PA, SAF.PA, RMS.PA, NOVO-B.CO, RACE.MI"
+            style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+
+        <div>
+          <label for="opt-engine" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Moteur d'Optimisation</label>
+          <select id="opt-engine" onchange="updateOptMethods()" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="skfolio" selected>SKFolio (Laboratoire Quant)</option>
+            <option value="Riskfolio-Lib">Riskfolio-Lib (Institutional Portfolio)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="opt-method" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Stratégie / Méthode</label>
+          <select id="opt-method" onchange="updateOptFields()" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="MeanRisk">Moyenne-Risque (Mean-Variance)</option>
+            <option value="HierarchicalRiskParity">Parité Hiérarchique (HRP)</option>
+            <option value="HierarchicalEqualRiskContribution">Contribution Égale au Risque (HERC)</option>
+            <option value="RiskBudgeting">Budgétisation du Risque (Equal Risk)</option>
+            <option value="MaximumDiversification">Diversification Maximale</option>
+            <option value="DistributionallyRobustCVaR">CVaR Robuste de Wasserstein</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="opt-obj" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Objectif d'Optimisation</label>
+          <select id="opt-obj" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="Maximiser le ratio rendement/risque" selected>Maximiser le ratio rendement/risque (Sharpe)</option>
+            <option value="Minimiser le risque">Minimiser le risque global</option>
+            <option value="Maximiser le rendement">Maximiser le rendement attendu</option>
+            <option value="Maximiser l'utilité">Maximiser l'utilité</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="opt-risk" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Mesure de Risque</label>
+          <select id="opt-risk" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="Variance" selected>Variance / Écart-type (Markowitz)</option>
+            <option value="CVaR / Expected Shortfall">CVaR / Expected Shortfall (Pertes extrêmes)</option>
+            <option value="Semi-variance">Semi-variance (Risque baissier)</option>
+            <option value="Baisse maximale">Baisse maximale (Max Drawdown)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="opt-max-weight" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Plafond Poids Max par Actif</label>
+          <input type="number" id="opt-max-weight" value="0.40" step="0.05" min="0.10" max="1.0"
+            style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+
+        <div>
+          <label for="opt-hierarchy" style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Modèle Hiérarchique (Riskfolio)</label>
+          <select id="opt-hierarchy" style="width:100%; padding:0.65rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="HRP" selected>HRP (Hierarchical Risk Parity)</option>
+            <option value="HERC">HERC (Hierarchical Equal Risk)</option>
+            <option value="HERC2">HERC2 (Equal Cluster Weight)</option>
+            <option value="NCO">NCO (Nested Clustered Optimization)</option>
+          </select>
+        </div>
+
+        <div style="grid-column: span 3;">
+          <button type="submit" disabled class="btn btn-hero" style="width:100%; justify-content:center; padding:0.8rem;">
+            Optimiser le portefeuille avec les Solveurs Mathématiques
+          </button>
+        </div>
+      </form>
+
+      <!-- RESULTATS OPTIMISATION -->
+      <div id="opt-results-box">
+        <dl class="jfigs" style="grid-template-columns:repeat(4, 1fr); margin-bottom:1.5rem;">
+          <div><dt>Rendement annualisé sur l'échantillon</dt><dd class="num" id="opt-res-ret">—</dd></div>
+          <div><dt>Volatilité annualisée</dt><dd class="num" id="opt-res-vol">—</dd></div>
+          <div><dt>Ratio de Sharpe observé</dt><dd class="num" id="opt-res-sharpe">—</dd></div>
+          <div><dt>Moteur utilisé</dt><dd id="opt-res-engine" style="font-size:1rem; font-weight:700; color:var(--brand-primary);">En attente</dd></div>
+        </dl>
+        <p id="opt-data-note" class="disclaimer" role="status" aria-live="polite">Exécutez une optimisation pour afficher les pondérations et leur source de données.</p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+          <div class="jcard">
+            <h4 style="margin-bottom:1rem; color:var(--text-main);">Pondérations Optimales par Actif</h4>
+            <div id="opt-weights-chart" style="width:100%; height:280px;"></div>
+          </div>
+          <div class="jcard">
+            <h4 style="margin-bottom:1rem; color:var(--text-main);">Matrice de Corrélation des Actifs</h4>
+            <div id="opt-corr-chart" style="width:100%; height:280px;"></div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="zen-table">
+            <thead><tr><th>Actif</th><th>Pondération (%)</th><th>Statut d'Allocation</th></tr></thead>
+            <tbody id="opt-weights-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PREVISION DE CHANDELIERS IA KRONOS-MINI (GITHUB)                   -->
+    <!-- ===================================================================== -->
+    <div class="panel" id="tab-content-kronos" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h2>Prévision de Chandeliers IA Kronos-mini</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">
+            Modèle de fondation open-source pour séries temporelles financières (GitHub : <code>shiyu-coder/Kronos</code>).
+          </p>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-hero-ghost" id="kronos-install-btn" onclick="triggerKronosInstall()" style="font-size:0.82rem;">
+            📦 Installer Kronos-mini via GitHub
+          </button>
+          <button class="btn btn-hero" onclick="downloadKronosCSV()" style="font-size:0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger les Prévisions (CSV)
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap;">
+        <input type="text" id="kronos-ticker" value="ASML.AS" style="padding:0.6rem 1rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono); font-weight:600;">
+        <select id="kronos-horizon" style="padding:0.6rem 1rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+          <option value="20">Horizon : 20 Séances (1 Mois)</option>
+          <option value="60" selected>Horizon : 60 Séances (3 Mois)</option>
+          <option value="120">Horizon : 120 Séances (6 Mois)</option>
+        </select>
+        <button class="btn btn-hero" onclick="loadKronosForecast()">⚡ Générer la Prévision Kronos</button>
+      </div>
+
+      <dl class="jfigs" style="grid-template-columns:repeat(5, 1fr); margin-bottom:1.5rem;">
+        <div><dt>Prix de départ</dt><dd class="num" id="kr-last">—</dd></div>
+        <div><dt>Prix du scénario</dt><dd class="num" id="kr-target">—</dd></div>
+        <div><dt>Variation simulée</dt><dd class="num" id="kr-return">—</dd></div>
+        <div><dt>Sens indicatif — non calibré</dt><dd class="num" id="kr-dir">—</dd></div>
+        <div><dt>Moteur utilisé</dt><dd style="font-size:0.95rem; font-weight:700; color:var(--brand-primary);" id="kr-engine">—</dd></div>
+      </dl>
+      <p id="kr-data-note" class="disclaimer" role="status" aria-live="polite">Lancez le calcul pour afficher la source des données et le moteur réellement utilisé.</p>
+
+      <div class="jcard" style="margin-bottom:1.5rem;">
+        <h4 style="margin-bottom:1rem; color:var(--text-main);">Chandeliers projetés</h4>
+        <div id="kronos-chart" style="width:100%; height:320px;"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. VALORISATION DCF & REVERSE DCF AVEC TAUX SOUVERAINS EUROPEENS      -->
+    <!-- ===================================================================== -->
+    <div class="panel" id="tab-content-dcf" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h2>Scénarios de valorisation DCF & Reverse DCF</h2>
+          <p style="color:var(--text-muted); font-size:0.85rem;">
+            Les taux proposés sont des hypothèses fixes d'exemple, pas des rendements obligataires en direct. Le verdict dépend des paramètres saisis.
+          </p>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:12px; padding:1.25rem; margin-bottom:1.5rem;">
+        <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.5rem;">
+          Charger une Valeur Européenne Pré-configurée :
+        </label>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('ASML.AS')">ASML (Tech / Bund)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('MC.PA')">LVMH (Luxe / OAT)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('SAP.DE')">SAP (Cloud / Bund)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('SU.PA')">Schneider (Industrie / OAT)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('SAF.PA')">Safran (Aéro / OAT)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('RMS.PA')">Hermès (Ultra-Luxe / OAT)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('NOVO-B.CO')">Novo Nordisk (Santé)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('RACE.MI')">Ferrari (Luxe Auto / BTP)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('TTE.PA')">TotalEnergies (Énergie / OAT)</button>
+          <button class="btn btn-hero-ghost" style="padding:0.3rem 0.75rem; font-size:0.8rem;" onclick="loadDCFPreset('AI.PA')">Air Liquide (Gaz / OAT)</button>
+        </div>
+      </div>
+
+      <form id="dcf-form" onsubmit="handleRunDCF(event)" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1.25rem; margin-bottom:2rem;">
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Ticker Actif</label>
+          <input type="text" id="dcf-ticker" value="ASML.AS" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Taux Souverain de Référence (Taux Sans Risque Rf)</label>
+          <select id="dcf-sov-ref" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-card); color:var(--text-main);">
+            <option value="OAT_10Y_FR">OAT France — hypothèse 3,12%</option>
+            <option value="BUND_10Y_DE" selected>Bund Allemagne — hypothèse 2,34%</option>
+            <option value="BTP_10Y_IT">BTP Italie — hypothèse 3,55%</option>
+            <option value="BONOS_10Y_ES">Bonos Espagne — hypothèse 3,02%</option>
+            <option value="GILT_10Y_UK">Gilt Royaume-Uni — hypothèse 4,18%</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Free Cash Flow de Base (€ Millions)</label>
+          <input type="number" id="dcf-fcf" value="9200" step="100" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Hypothèse de croissance annuelle sur 5 ans (%)</label>
+          <input type="number" id="dcf-growth" value="15.2" step="0.1" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Croissance Terminale g (%)</label>
+          <input type="number" id="dcf-term" value="2.2" step="0.1" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+        <div>
+          <label style="font-size:0.8rem; font-weight:600; color:var(--text-muted); display:block; margin-bottom:0.35rem;">Bêta Action</label>
+          <input type="number" id="dcf-beta" value="1.25" step="0.05" style="width:100%; padding:0.6rem; border-radius:8px; border:1px solid var(--border-color); background:var(--bg-subtle); color:var(--text-main); font-family:var(--font-mono);">
+        </div>
+        <div style="grid-column: span 3;">
+          <button type="submit" class="btn btn-hero" style="width:100%; justify-content:center; padding:0.75rem;">
+            🏛️ Calculer la Juste Valeur DCF & la Croissance Implicite de Marché (Reverse DCF)
+          </button>
+        </div>
+      </form>
+
+      <!-- VERDICT ET RESULTATS DU DCF -->
+      <div class="jcard" style="margin-bottom:1.5rem; border:1px solid rgba(45, 212, 191, 0.3); background:rgba(45, 212, 191, 0.04);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+          <div>
+            <span style="font-size:0.78rem; text-transform:uppercase; color:var(--text-muted);">Verdict de Valorisation</span>
+            <h3 id="dcf-verdict-title" style="color:var(--brand-primary); margin:0.25rem 0 0 0;">Calcul à lancer</h3>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.75rem; color:var(--text-muted);">Marge de Sécurité</div>
+            <strong id="dcf-margin" style="font-size:1.4rem; color:var(--brand-primary);">—</strong>
+          </div>
+        </div>
+
+        <dl class="jfigs" style="grid-template-columns:repeat(4, 1fr); margin-bottom:1.5rem;">
+          <div><dt>Valeur DCF par action — scénario</dt><dd class="num" id="out-fv" style="font-size:1.6rem;">—</dd></div>
+          <div><dt>Prix de référence d’exemple</dt><dd class="num" id="out-market-px">—</dd></div>
+          <div><dt>WACC du scénario</dt><dd class="num" id="out-wacc">—</dd></div>
+          <div><dt>Part terminale du scénario</dt><dd class="num" id="out-termshare">—</dd></div>
+        </dl>
+        <p id="dcf-data-note" class="disclaimer" role="status" aria-live="polite">Les paramètres et prix de référence ne sont pas des données de marché vérifiées.</p>
+
+        <!-- REVERSE DCF ANALYSIS -->
+        <div style="background:var(--bg-card); padding:1rem; border-radius:8px; border:1px solid var(--border-color);">
+          <h4 style="margin-bottom:0.5rem; color:var(--text-main);">Analyse de Marché Reverse DCF</h4>
+          <p id="reverse-dcf-text" style="font-size:0.9rem; color:var(--text-muted); line-height:1.6; margin:0;">
+            Lancez le scénario pour afficher le calcul inverse à partir du prix de référence d’exemple.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. CENTRE DE TELECHARGEMENT DES DONNEES (DOWNLOAD HUB)                 -->
+    <!-- ===================================================================== -->
+    <div class="panel" id="tab-content-export" style="display:none;">
+      <h2>Centre de Téléchargement & Export des Données</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">
+        Exportez en un clic l'intégralité des séries, allocations optimales et rapports au format CSV, JSON et archive ZIP complète.
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:1.5rem;">
+        <div class="jcard">
+          <h4 style="margin-bottom:0.5rem; color:var(--text-main);">Archive Complète ZIP (Tout-en-un)</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5;">
+            Regroupe l'historique complet des cours, les pondérations skfolio & Riskfolio, le rapport QuantStats et les projections Kronos.
+          </p>
+          <a class="btn btn-hero" id="zip-download-btn" href="/api/export/zip?ticker=ASML.AS" download style="width:100%; justify-content:center;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger l'Archive ZIP Complète
+          </a>
+        </div>
+
+        <div class="jcard">
+          <h4 style="margin-bottom:0.5rem; color:var(--text-main);">Rapport Métriques & Rendements QuantStats (CSV)</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5;">
+            L'ensemble des statistiques de performance, ratios de risque et la matrice mensuelle au format CSV tabulaire.
+          </p>
+          <a class="btn btn-hero-ghost" id="qs-csv-download-btn" href="/api/export/quantstats-csv?ticker=ASML.AS" download style="width:100%; justify-content:center;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger le Rapport QuantStats (CSV)
+          </a>
+        </div>
+
+        <div class="jcard">
+          <h4 style="margin-bottom:0.5rem; color:var(--text-main);">Prévisions Chandeliers Kronos (CSV)</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5;">
+            Bougies projetées par Kronos lorsque le modèle est disponible.
+          </p>
+          <a class="btn btn-hero-ghost" id="kronos-csv-download-btn" href="/api/export/kronos-csv?ticker=ASML.AS&horizon=60" download style="width:100%; justify-content:center;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger les Prévisions Kronos (CSV)
+          </a>
+        </div>
+
+        <div class="jcard">
+          <h4 style="margin-bottom:0.5rem; color:var(--text-main);">Données Historiques du Backtest Zen (CSV)</h4>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5;">
+            Trajectoires complètes de la NAV, du benchmark STOXX 600 et des drawdowns.
+          </p>
+          <a class="btn btn-hero-ghost" href="/api/export/backtest-csv?start_year=2019&optimization_profile=max_sharpe" download style="width:100%; justify-content:center;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Télécharger les Données du Backtest (CSV)
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Zen Europe · Laboratoire Quantitatif Intégré. Projet GitHub Finance 1.</p>
+    </div>
+  </footer>
+
+  <script src="js/echarts.min.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    let lastOptimizationResult = null;
+    let lastKronosResult = null;
+    let lastQuantStatsResult = null;
+    const labQuery = new URLSearchParams(location.search);
+    const keepListing = symbol => labQuery.get("exact") === "1" && labQuery.get("ticker") === symbol.toUpperCase();
+
+    function switchLabTab(tab) {
+      ['verdict', 'port', 'kronos', 'dcf', 'export'].forEach(t => {
+        const el = document.getElementById(`tab-content-${t}`);
+        if (el) el.style.display = t === tab ? 'block' : 'none';
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          btn.className = (t === tab) ? "btn btn-hero" : "btn btn-hero-ghost";
+          btn.setAttribute("aria-pressed", t === tab);
+        }
+      });
+    }
+
+    function quickSelectTicker(sym) {
+      document.getElementById("qs-ticker").value = sym;
+      document.getElementById("kronos-ticker").value = sym;
+      document.getElementById("dcf-ticker").value = sym;
+      document.getElementById("zip-download-btn").href = `/api/export/zip?ticker=${sym}`;
+      document.getElementById("qs-csv-download-btn").href = `/api/export/quantstats-csv?ticker=${sym}`;
+      document.getElementById("kronos-csv-download-btn").href = `/api/export/kronos-csv?ticker=${sym}&horizon=60`;
+      loadStockQuantVerdict();
+    }
+
+    function populateMetricsTable(tbodyId, metricsList) {
+      const tbody = document.getElementById(tbodyId);
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (!metricsList || metricsList.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3' style='color:var(--text-muted); text-align:center;'>Données non disponibles</td></tr>";
+        return;
+      }
+      metricsList.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${item.metric}</strong></td>
+          <td class="num" style="color:var(--brand-primary); font-weight:700;">${item.strategy}</td>
+          <td class="num" style="color:var(--text-muted);">${item.benchmark}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    let quantRequest = 0;
+    function loadStockQuantVerdict() {
+      const request = ++quantRequest;
+      const sym = document.getElementById("qs-ticker").value.trim();
+      const bench = document.getElementById("qs-bench").value;
+
+      const note = document.getElementById("quant-data-note");
+      const reportLink = document.getElementById("qs-html-download-btn");
+      const iframe = document.getElementById("qs-iframe");
+      if (!sym) {
+        note.textContent = "Saisissez un symbole pour lancer l’analyse.";
+        return;
+      }
+      const symbol = encodeURIComponent(sym);
+      const benchmark = encodeURIComponent(bench);
+      const exact = keepListing(sym);
+      document.getElementById("zip-download-btn").href = `/api/export/zip?ticker=${symbol}&exact=${exact}`;
+      document.getElementById("qs-csv-download-btn").href = `/api/export/quantstats-csv?ticker=${symbol}&benchmark=${benchmark}&exact=${exact}`;
+      note.textContent = "Analyse QuantStats en cours…";
+      reportLink.hidden = true;
+      iframe.srcdoc = '<p>Calcul du rapport…</p>';
+
+      fetch("/api/quant/quantstats", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol: sym, benchmark: bench, period: "2y", exact })
+      })
+      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+      .then(data => {
+        if (request !== quantRequest) return;
+        lastQuantStatsResult = data;
+        iframe.srcdoc = data.html_report_content || "<p>Rapport QuantStats indisponible pour cette analyse.</p>";
+        reportLink.href = data.html_report_url || `/api/quant/quantstats/html?symbol=${symbol}&benchmark=${benchmark}&exact=${exact}`;
+        reportLink.hidden = !data.has_html_report;
+        document.getElementById("quant-data-note").textContent = data.data_note || `Source : ${data.data_source || "non confirmée"}.`;
+        const v = data.verdict;
+        document.getElementById("verdict-badge").innerText = v.badge;
+        document.getElementById("verdict-badge").style.color = v.color;
+        document.getElementById("verdict-summary").innerText = v.summary;
+        document.getElementById("verdict-score").innerText = `${v.score}/100`;
+        document.getElementById("verdict-score").style.color = v.color;
+
+        document.getElementById("v-score-alpha").innerText = `${v.sub_scores.alpha_momentum} / 100`;
+        document.getElementById("v-score-risk").innerText = `${v.sub_scores.risk_adjusted_efficiency} / 100`;
+        document.getElementById("v-score-consistency").innerText = `${v.sub_scores.trade_consistency} / 100`;
+        document.getElementById("v-score-tail").innerText = `${v.sub_scores.tail_risk_protection} / 100`;
+
+        // Render ALL 6 QuantStats Categorized Tables
+        if (data.categorized_metrics) {
+          populateMetricsTable("qs-table-perf", data.categorized_metrics.performance);
+          populateMetricsTable("qs-table-dd", data.categorized_metrics.drawdowns);
+          populateMetricsTable("qs-table-vol", data.categorized_metrics.volatility);
+          populateMetricsTable("qs-table-trades", data.categorized_metrics.trades);
+          populateMetricsTable("qs-table-horizons", data.categorized_metrics.horizons);
+          populateMetricsTable("qs-table-market", data.categorized_metrics.market);
+        }
+
+        // Monthly Heatmap Table
+        const tbody = document.getElementById("qs-monthly-tbody");
+        tbody.innerHTML = "";
+        data.monthly_matrix.forEach(row => {
+          const tr = document.createElement("tr");
+          let cells = `<td><strong>${row.year}</strong></td>`;
+          row.months.forEach(mVal => {
+            const bg = mVal > 0 ? 'rgba(34, 197, 94, 0.2)' : (mVal < 0 ? 'rgba(244, 63, 94, 0.2)' : 'transparent');
+            const clr = mVal > 0 ? 'var(--success)' : (mVal < 0 ? 'var(--danger)' : 'var(--text-muted)');
+            cells += `<td style="background:${bg}; color:${clr}; font-family:var(--font-mono);">${mVal != 0 ? mVal.toFixed(1) + '%' : '—'}</td>`;
+          });
+          const eoyBg = row.eoy > 0 ? 'rgba(34, 197, 94, 0.35)' : 'rgba(244, 63, 94, 0.35)';
+          const eoyClr = row.eoy > 0 ? 'var(--success)' : 'var(--danger)';
+          cells += `<td style="background:${eoyBg}; color:${eoyClr}; font-weight:700; font-family:var(--font-mono);">${row.eoy.toFixed(1)}%</td>`;
+          tr.innerHTML = cells;
+          tbody.appendChild(tr);
+        });
+
+        // Drawdowns details (Top 10)
+        const ddbody = document.getElementById("qs-dd-tbody");
+        ddbody.innerHTML = "";
+        if (data.drawdown_periods) {
+          data.drawdown_periods.forEach(d => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${d.start}</td>
+              <td class="num">${d.valley}</td>
+              <td>${d.end}</td>
+              <td class="num">${d.days} j</td>
+              <td class="num delta neg">${d.max_drawdown}%</td>
+            `;
+            ddbody.appendChild(tr);
+          });
+        }
+      })
+      .catch(err => {
+        if (request !== quantRequest) return;
+        iframe.srcdoc = "<p>Analyse QuantStats indisponible.</p>";
+        document.getElementById("quant-data-note").textContent = `Analyse QuantStats indisponible : ${err.message}`;
+        document.getElementById("verdict-badge").innerText = "Analyse non disponible";
+        document.getElementById("verdict-summary").innerText = "Aucune réponse QuantStats n'a été reçue. Vérifiez le service et l'historique de l'actif.";
+        document.getElementById("verdict-score").innerText = "—";
+      });
+    }
+
+    function downloadQuantStatsCSV() {
+      const sym = document.getElementById("qs-ticker").value.trim();
+      const bench = document.getElementById("qs-bench").value;
+      window.location.href = `/api/export/quantstats-csv?${new URLSearchParams({ticker: sym, benchmark: bench, exact: keepListing(sym)})}`;
+    }
+
+    let optimizerCatalogue;
+    function replaceOptions(select, options) {
+      select.replaceChildren(...options.map(([value, name]) => new Option(name, value)));
+    }
+
+    function updateOptMethods() {
+      if (!optimizerCatalogue) return;
+      const engine = document.getElementById("opt-engine").value;
+      const methods = optimizerCatalogue.engines[engine];
+      replaceOptions(document.getElementById("opt-method"), methods.map(method => [method.id, method.label]));
+      updateOptFields();
+    }
+
+    function updateOptFields() {
+      if (!optimizerCatalogue) return;
+      const engine = document.getElementById("opt-engine").value;
+      const id = document.getElementById("opt-method").value;
+      const method = optimizerCatalogue.engines[engine].find(item => item.id === id);
+      const risk = document.getElementById("opt-risk");
+      replaceOptions(risk, method.risk_measures.map(name => [name, name]));
+      risk.disabled = !method.select_risk;
+      document.getElementById("opt-hierarchy").disabled = id !== "hierarchical";
+    }
+
+    async function loadOptimizerCatalogue() {
+      const button = document.querySelector('#opt-form button[type="submit"]');
+      try {
+        const response = await fetch("/api/quant/optimization-catalog");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        optimizerCatalogue = await response.json();
+        replaceOptions(document.getElementById("opt-hierarchy"), Object.entries(optimizerCatalogue.hierarchy_models).map(([label, code]) => [code, label]));
+        updateOptMethods();
+        button.disabled = false;
+      } catch {
+        document.getElementById("opt-data-note").textContent = "Les options du moteur sont indisponibles. Rechargez la page pour réessayer.";
+      }
+    }
+
+    function handleRunOptimization(e) {
+      if (e) e.preventDefault();
+      const tickersRaw = document.getElementById("opt-tickers").value;
+      const tickers = tickersRaw.split(",").map(t => t.trim()).filter(Boolean);
+      const engine = document.getElementById("opt-engine").value;
+      const method = document.getElementById("opt-method").value;
+      const objective = document.getElementById("opt-obj").value;
+      const risk_measure = document.getElementById("opt-risk").value;
+      const hierarchy_model = document.getElementById("opt-hierarchy").value;
+      const max_weight = parseFloat(document.getElementById("opt-max-weight").value);
+      const submit = document.querySelector('#opt-form button[type="submit"]');
+      submit.disabled = true;
+      lastOptimizationResult = null;
+      document.getElementById("opt-data-note").textContent = "Calcul des pondérations…";
+
+      fetch("/api/quant/optimize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tickers: tickers,
+          engine: engine,
+          method: method,
+          objective: objective,
+          risk_measure: risk_measure,
+          hierarchy_model: hierarchy_model,
+          max_asset_weight: max_weight
+        })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
+        return data;
+      })
+      .then(data => {
+        lastOptimizationResult = data;
+        document.getElementById("opt-res-ret").innerText = `${data.expected_annual_return}%`;
+        document.getElementById("opt-res-vol").innerText = `${data.annual_volatility}%`;
+        document.getElementById("opt-res-sharpe").innerText = data.sharpe_ratio ?? "—";
+        document.getElementById("opt-res-engine").innerText = data.engine_used;
+        document.getElementById("opt-data-note").textContent = data.data_status === "observed_market_data"
+          ? `Source : ${data.data_source}. Rendement calculé sur l'échantillon ; ce n'est pas un rendement prévisionnel.`
+          : `Source : ${data.data_source || "non confirmée"}. Données synthétiques hors ligne : ne pas interpréter ces résultats comme une allocation réelle.`;
+
+        const tbody = document.getElementById("opt-weights-tbody");
+        tbody.innerHTML = "";
+        const symbols = Object.keys(data.weights);
+        const weights = Object.values(data.weights);
+
+        symbols.forEach((sym, idx) => {
+          const w = weights[idx];
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${sym}</strong></td>
+            <td class="num" style="color:var(--brand-primary); font-weight:700;">${w}%</td>
+            <td><span class="hc-tag">${w > 0 ? 'Actif dans l’allocation' : 'Exclu (0%)'}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        // Weights Bar Chart
+        const barDom = document.getElementById("opt-weights-chart");
+        if (barDom) {
+          const barChart = chartFor(barDom);
+          barChart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: { trigger: 'axis', formatter: '{b}: {c}%' },
+            grid: { top: 15, right: 15, bottom: 25, left: 45 },
+            xAxis: { type: 'category', data: symbols, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#9ca3af', fontSize: 10, formatter: '{value}%' } },
+            series: [{
+              type: 'bar',
+              data: weights,
+              itemStyle: { color: '#54dfc3', borderRadius: [4, 4, 0, 0] }
+            }]
+          });
+        }
+
+        // Correlation Heatmap
+        const corrDom = document.getElementById("opt-corr-chart");
+        if (corrDom && data.correlation) {
+          const corrChart = chartFor(corrDom);
+          const cSyms = Object.keys(data.correlation);
+          const heatmapData = [];
+          cSyms.forEach((r, i) => {
+            cSyms.forEach((c, j) => {
+              heatmapData.push([i, j, data.correlation[r][c]]);
+            });
+          });
+
+          corrChart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: { position: 'top', formatter: p => `${cSyms[p.data[0]]} vs ${cSyms[p.data[1]]} : ${p.data[2]}` },
+            grid: { top: 10, right: 10, bottom: 25, left: 45 },
+            xAxis: { type: 'category', data: cSyms, axisLabel: { color: '#9ca3af', fontSize: 9 } },
+            yAxis: { type: 'category', data: cSyms, axisLabel: { color: '#9ca3af', fontSize: 9 } },
+            visualMap: { min: -1, max: 1, calculable: false, show: false, inRange: { color: ['#adb8b3', '#162032', '#54dfc3'] } },
+            series: [{ type: 'heatmap', data: heatmapData, label: { show: true, fontSize: 9, color: '#fff' } }]
+          });
+        }
+      })
+      .catch(error => {
+        document.getElementById("opt-data-note").textContent = `Optimisation indisponible : ${error.message}`;
+        document.getElementById("opt-res-engine").innerText = "Erreur";
+      })
+      .finally(() => { submit.disabled = false; });
+    }
+
+    function downloadPortfolioCSV() {
+      if (!lastOptimizationResult) return alert("Veuillez d'abord exécuter une optimisation.");
+      let csv = "Ticker,Weight_Percent\n";
+      for (const [sym, w] of Object.entries(lastOptimizationResult.weights)) {
+        csv += `${sym},${w}\n`;
+      }
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "portfolio_weights_optimal.csv";
+      a.click();
+    }
+
+    function loadKronosForecast() {
+      const sym = document.getElementById("kronos-ticker").value.trim();
+      const horizon = parseInt(document.getElementById("kronos-horizon").value, 10);
+      document.getElementById("kr-data-note").textContent = `Chargement de l'historique et du moteur pour ${sym}…`;
+      document.getElementById("kr-engine").textContent = "Calcul en cours";
+
+      fetch("/api/quant/kronos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ symbol: sym, horizon: horizon, exact: keepListing(sym) })
+      })
+      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+      .then(data => {
+        lastKronosResult = data;
+        document.getElementById("kr-last").innerText = `€${data.last_price.toFixed(2)}`;
+        document.getElementById("kr-target").innerText = `€${data.expected_price_at_horizon.toFixed(2)}`;
+        document.getElementById("kr-return").innerText = `${data.implied_return_pct >= 0 ? '+' : ''}${data.implied_return_pct}%`;
+        document.getElementById("kr-dir").innerText = data.direction_verdict;
+        document.getElementById("kr-engine").innerText = data.model_engine;
+        document.getElementById("kr-data-note").textContent = data.data_note || `Source : ${data.data_source || "non précisée"}.`;
+
+        const kDom = document.getElementById("kronos-chart");
+        if (kDom) {
+          const kChart = chartFor(kDom);
+          kChart.setOption({
+            backgroundColor: 'transparent',
+            tooltip: { trigger: 'axis', textStyle: { fontFamily: 'monospace' } },
+            grid: { top: 15, right: 20, bottom: 25, left: 45 },
+            xAxis: { type: 'category', data: data.dates, axisLabel: { color: '#9ca3af', fontSize: 10 } },
+            yAxis: { type: 'value', axisLabel: { color: '#9ca3af', fontSize: 10, formatter: '€{value}' } },
+            series: [
+              {
+                name: 'Chandeliers projetés',
+                type: 'candlestick',
+                data: data.predicted_close.map((close, i) => [
+                  data.predicted_open[i], close, data.predicted_low[i], data.predicted_high[i]
+                ]),
+                itemStyle: { color: '#54dfc3', color0: '#aab4af', borderColor: '#54dfc3', borderColor0: '#aab4af' }
+              }
+            ]
+          });
+        }
+      })
+      .catch(error => {
+        document.getElementById("kr-data-note").textContent = `Prévision indisponible : ${error.message}`;
+        document.getElementById("kr-engine").textContent = "Erreur";
+        document.getElementById("kronos-chart").textContent = "Aucune trajectoire reçue.";
+      });
+    }
+
+    function downloadKronosCSV() {
+      const sym = document.getElementById("kronos-ticker").value.trim();
+      const horizon = document.getElementById("kronos-horizon").value;
+      if (lastKronosResult?.symbol === sym.toUpperCase() && lastKronosResult.horizon_sessions === Number(horizon)) {
+        const url = URL.createObjectURL(new Blob([lastKronosResult.csv_data], { type: 'text/csv' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `kronos_${lastKronosResult.symbol}_${horizon}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      window.location.href = `/api/export/kronos-csv?${new URLSearchParams({ticker: sym, horizon, exact: keepListing(sym)})}`;
+    }
+
+    async function triggerKronosInstall(method = "POST") {
+      const button = document.getElementById("kronos-install-btn");
+      const note = document.getElementById("kr-data-note");
+      if (method === "POST") button.disabled = true;
+      try {
+        const response = await fetch("/api/kronos/install", {method});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Installation indisponible.");
+        if (data.message) note.textContent = data.message;
+        if (data.status === "running") {
+          button.disabled = true;
+          window.setTimeout(() => triggerKronosInstall("GET"), 2500);
+        } else {
+          button.disabled = data.status === "ready";
+        }
+      } catch (error) {
+        button.disabled = false;
+        if (method === "POST") note.textContent = error.message;
+      }
+    }
+
+    const DCF_PRESETS = {
+      "ASML.AS": { fcf: 9200, growth: 15.2, term: 2.2, beta: 1.25, sov: "BUND_10Y_DE" },
+      "MC.PA": { fcf: 14800, growth: 7.5, term: 2.0, beta: 0.95, sov: "OAT_10Y_FR" },
+      "SAP.DE": { fcf: 6400, growth: 12.0, term: 2.2, beta: 1.05, sov: "BUND_10Y_DE" },
+      "SU.PA": { fcf: 4650, growth: 9.8, term: 2.1, beta: 1.08, sov: "OAT_10Y_FR" },
+      "SAF.PA": { fcf: 3250, growth: 13.5, term: 2.2, beta: 1.15, sov: "OAT_10Y_FR" },
+      "RMS.PA": { fcf: 3820, growth: 12.5, term: 2.4, beta: 0.88, sov: "OAT_10Y_FR" },
+      "NOVO-B.CO": { fcf: 11800, growth: 18.0, term: 2.0, beta: 0.65, sov: "BUND_10Y_DE" },
+      "RACE.MI": { fcf: 1450, growth: 13.8, term: 2.3, beta: 0.92, sov: "BTP_10Y_IT" },
+      "TTE.PA": { fcf: 18200, growth: 3.8, term: 1.5, beta: 0.78, sov: "OAT_10Y_FR" },
+      "AI.PA": { fcf: 3450, growth: 7.8, term: 2.0, beta: 0.72, sov: "OAT_10Y_FR" },
+    };
+
+    function loadDCFPreset(sym, calculate = true) {
+      const p = DCF_PRESETS[sym];
+      if (!p) return;
+      document.getElementById("dcf-ticker").value = sym;
+      document.getElementById("dcf-fcf").value = p.fcf;
+      document.getElementById("dcf-growth").value = p.growth;
+      document.getElementById("dcf-term").value = p.term;
+      document.getElementById("dcf-beta").value = p.beta;
+      document.getElementById("dcf-sov-ref").value = p.sov;
+      if (calculate) handleRunDCF();
+    }
+
+    function handleRunDCF(e) {
+      if (e) e.preventDefault();
+      const ticker = document.getElementById("dcf-ticker").value.trim();
+      const sovRef = document.getElementById("dcf-sov-ref").value;
+      const fcf = parseFloat(document.getElementById("dcf-fcf").value);
+      const g = parseFloat(document.getElementById("dcf-growth").value) / 100;
+      const termG = parseFloat(document.getElementById("dcf-term").value) / 100;
+      const beta = parseFloat(document.getElementById("dcf-beta").value);
+
+      fetch("/api/quant/dcf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ticker: ticker,
+          exact: keepListing(ticker),
+          sovereign_ref: sovRef,
+          fcf_million: fcf,
+          growth_rate: g,
+          terminal_growth: termG,
+          beta: beta
+        })
+      })
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${res.status}`);
+        return data;
+      })
+      .then(data => {
+        document.getElementById("dcf-verdict-title").innerText = data.verdict.status;
+        document.getElementById("dcf-verdict-title").style.color = data.verdict.color;
+        document.getElementById("dcf-margin").innerText = `${data.verdict.safety_margin_pct >= 0 ? '+' : ''}${data.verdict.safety_margin_pct}%`;
+        document.getElementById("dcf-margin").style.color = data.verdict.color;
+
+        document.getElementById("out-fv").innerText = `€${data.dcf.fair_value_per_share.toFixed(2)}`;
+        document.getElementById("out-market-px").innerText = `€${data.last_market_price.toFixed(2)}`;
+        document.getElementById("out-wacc").innerText = `${data.wacc.wacc_pct}%`;
+        document.getElementById("out-termshare").innerText = `${data.dcf.terminal_value_share_pct}%`;
+        document.getElementById("dcf-data-note").textContent = data.data_note || `Source : ${data.data_source || "hypothèses du projet"}.`;
+
+        const rd = data.reverse_dcf;
+        document.getElementById("reverse-dcf-text").innerHTML = 
+          `Le prix de référence d'exemple (<strong>€${data.last_market_price.toFixed(2)}</strong>) implique une croissance annuelle des FCF de <strong>${rd.implied_growth_5y_pct}%</strong> sur 5 ans (hypothèse de taux : ${data.sovereign_rate_used.label}). ` +
+          `La croissance saisie dans le scénario est de <strong>${rd.consensus_growth_5y_pct}%</strong>. ` +
+          `Écart de croissance implicite : <strong>${rd.growth_spread_pct >= 0 ? '+' : ''}${rd.growth_spread_pct}%</strong> par an.`;
+      })
+      .catch(error => {
+        document.getElementById("dcf-data-note").textContent = `Calcul DCF indisponible : ${error.message}`;
+        document.getElementById("dcf-verdict-title").textContent = "Calcul indisponible";
+        for (const id of ["dcf-margin", "out-fv", "out-market-px", "out-wacc", "out-termshare", "reverse-dcf-text"]) {
+          document.getElementById(id).textContent = "—";
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const ticker = labQuery.get("ticker");
+      if (ticker) {
+        document.getElementById("qs-ticker").value = ticker;
+        document.getElementById("kronos-ticker").value = ticker;
+        document.getElementById("dcf-ticker").value = ticker;
+        if (Object.hasOwn(DCF_PRESETS, ticker)) loadDCFPreset(ticker, false);
+      }
+      const requestedTab = {quantstats:"verdict", portfolio:"port", kronos:"kronos", valuation:"dcf"}[window.location.hash.slice(1)];
+      switchLabTab(requestedTab || "verdict");
+      triggerKronosInstall("GET");
+      loadOptimizerCatalogue();
+      if (!requestedTab || requestedTab === "verdict") loadStockQuantVerdict();
+    });
+  </script>
+</body>
+</html>

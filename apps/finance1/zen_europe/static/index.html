@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zen Europe · Analyse financière européenne</title>
+  <meta name="description" content="Finance 1 rassemble des outils locaux de recherche, de portefeuille papier et de simulation quantitative. Les exemples sont identifiés comme synthétiques.">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-home">
+  <!-- TOPBAR -->
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="main" class="wrap zen-home">
+    <section class="home-workspace" aria-labelledby="home-title">
+      <div class="home-intro">
+        <p class="home-kicker">Recherche quantitative · Marchés européens</p>
+        <h1 id="home-title">Analyse financière européenne</h1>
+        <p class="home-summary">Explorez les actions européennes, comparez des stratégies et mesurez le risque de portefeuille.</p>
+        <a class="btn btn-hero" href="quant-lab.html">Ouvrir Quant Lab <span aria-hidden="true">↗</span></a>
+      </div>
+      <figure class="home-chart">
+        <figcaption>
+          <h2>Comparaison de stratégies</h2>
+          <p>Simulation synthétique · évolution en base 100</p>
+        </figcaption>
+        <div id="hero-chart-container" role="img" aria-label="Courbes simulées de la stratégie et de l’indice de référence">
+          Chargement de la simulation…
+        </div>
+        <p class="hc-legend">
+          <span><i style="--lc: var(--brand-primary)"></i>Stratégie</span>
+          <span><i style="--lc: var(--benchmark-ink)" class="dash"></i>Indice de référence</span>
+        </p>
+      </figure>
+    </section>
+
+    <section class="home-tools" aria-label="Modules de recherche">
+      <a href="monitor.html">
+        <h2>Suivi des cours <span aria-hidden="true">↗</span></h2>
+        <p>Dernières clôtures disponibles, source et fraîcheur des données.</p>
+      </a>
+      <a href="overview.html">
+        <h2>Portefeuille papier <span aria-hidden="true">↗</span></h2>
+        <p>Positions, répartition et transactions du portefeuille de démonstration.</p>
+      </a>
+      <a href="cases.html">
+        <h2>Études de cas <span aria-hidden="true">↗</span></h2>
+        <p>Hypothèses de valorisation sur ASML, LVMH et SAP.</p>
+      </a>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Zen Europe · Outil éducatif de recherche et de simulation.</p>
+    </div>
+  </footer>
+
+  <script src="js/echarts.min.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // Render Hero Interactive Chart
+    document.addEventListener("DOMContentLoaded", function () {
+      fetch("/api/backtest/run")
+        .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+        .then(data => {
+          const chartDom = document.getElementById('hero-chart-container');
+          if (!chartDom) return;
+          chartDom.replaceChildren();
+          const styles = getComputedStyle(document.documentElement);
+          const accent = styles.getPropertyValue("--brand-primary").trim();
+          const benchmark = styles.getPropertyValue("--benchmark-ink").trim();
+          const myChart = chartFor(chartDom);
+          const option = {
+            animation: false,
+            backgroundColor: 'transparent',
+            tooltip: {
+              trigger: 'axis',
+              backgroundColor: 'rgba(17, 24, 39, 0.9)',
+              borderColor: '#374151',
+              textStyle: { color: '#f3f4f6', fontFamily: 'monospace' }
+            },
+            grid: { top: 15, right: 25, bottom: 25, left: 45 },
+            xAxis: {
+              type: 'category',
+              data: data.time_series_data.dates,
+              axisLine: { lineStyle: { color: '#4b5563' } },
+              axisLabel: { color: '#9ca3af', fontSize: 10 }
+            },
+            yAxis: {
+              type: 'value',
+              scale: true,
+              axisLine: { show: false },
+              splitLine: { lineStyle: { color: '#303735', type: 'dashed' } },
+              axisLabel: { color: '#9ca3af', fontSize: 10 }
+            },
+            series: [
+              {
+                name: 'Stratégie simulée',
+                type: 'line',
+                data: data.time_series_data.strategy,
+                itemStyle: { color: accent },
+                lineStyle: { width: 2.2, color: accent },
+                showSymbol: false
+              },
+              {
+                name: 'Indice simulé',
+                type: 'line',
+                data: data.time_series_data.benchmark,
+                itemStyle: { color: benchmark },
+                lineStyle: { width: 1.5, type: 'dashed', color: benchmark },
+                showSymbol: false
+              }
+            ]
+          };
+          myChart.setOption(option);
+          window.addEventListener('resize', () => myChart.resize());
+        })
+        .catch(() => {
+          document.getElementById("hero-chart-container").textContent = "Simulation indisponible : vérifiez que le service est lancé.";
+        });
+    });
+  </script>
+</body>
+</html>

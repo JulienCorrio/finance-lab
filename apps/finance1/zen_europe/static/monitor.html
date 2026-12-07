@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor de marché · Finance 1</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-brief">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block:2.5rem;">
+    <section class="ph-title" style="margin-bottom:1.5rem;">
+      <p class="eyebrow">Surveillance · cours de clôture européens</p>
+      <h1>Monitor de marché</h1>
+      <p class="intro">Suivi des derniers cours disponibles pour les actifs européens. Les cours peuvent être différés ; chaque ligne indique sa date et sa source.</p>
+    </section>
+
+    <section class="panel">
+      <form id="monitor-form" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end;">
+        <label style="flex:1;min-width:280px;">
+          <span style="display:block;margin-bottom:.4rem;font-size:.85rem;color:var(--text-muted);">Tickers séparés par des virgules</span>
+          <input id="monitor-symbols" type="text" value="ASML.AS,SAP.DE,SU.PA,SAF.PA,MC.PA,RMS.PA,NOVO-B.CO,AI.PA,TTE.PA,RACE.MI" autocomplete="off" style="width:100%;">
+        </label>
+        <button class="btn btn-hero" type="submit" id="monitor-refresh">Actualiser les cours</button>
+      </form>
+      <p id="monitor-status" class="disclaimer" role="status" aria-live="polite" style="margin:1rem 0 0;">Chargement du relevé…</p>
+    </section>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap;">
+        <h2>Actifs suivis</h2>
+        <span id="monitor-source" style="font-size:.82rem;color:var(--text-muted);"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="zen-table">
+          <thead><tr><th>Actif</th><th>Dernière clôture</th><th>Variation séance</th><th>Date du cours</th><th>Analyses</th></tr></thead>
+          <tbody id="monitor-tbody"><tr><td colspan="5">Chargement des cours…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" style="border-left:4px solid var(--brand-primary);">
+      <h2>Lecture des données</h2>
+      <p style="color:var(--text-muted);margin-bottom:0;">Ce monitor affiche uniquement les clôtures effectivement reçues de Yahoo Finance. Si la source ne répond pas, les colonnes de cours restent vides : aucune valeur de démonstration n’est présentée comme une cotation. Ce relevé ne constitue pas un conseil d’investissement.</p>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-row"><p class="disclaimer">Finance 1 · Surveillance de marché en lecture seule.</p></div></footer>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("monitor-form");
+      const input = document.getElementById("monitor-symbols");
+      const tbody = document.getElementById("monitor-tbody");
+      const status = document.getElementById("monitor-status");
+      const source = document.getElementById("monitor-source");
+
+      try {
+        const savedSymbols = localStorage.getItem("zenMonitorSymbols");
+        if (savedSymbols) input.value = savedSymbols;
+        const savedResult = JSON.parse(localStorage.getItem("zenMonitorLast") || "null");
+        if (savedResult) render(savedResult, true);
+      } catch (_) {}
+
+      function render(data, restored = false) {
+        tbody.replaceChildren();
+        if (!Array.isArray(data.rows) || data.rows.length === 0) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 5;
+          cell.textContent = "Aucun actif reçu. Vérifiez les tickers puis relancez.";
+          row.appendChild(cell);
+          tbody.appendChild(row);
+        } else {
+          data.rows.forEach(item => {
+            const row = document.createElement("tr");
+            const symbolCell = document.createElement("td");
+            const symbolLink = document.createElement("a");
+            symbolLink.href = `research.html?ticker=${encodeURIComponent(item.symbol)}`;
+            symbolLink.textContent = `${item.symbol} · ${item.name}`;
+            symbolCell.appendChild(symbolLink);
+
+            const priceCell = document.createElement("td");
+            priceCell.className = "num";
+            priceCell.textContent = Number.isFinite(item.price)
+              ? `${new Intl.NumberFormat("fr-FR", {minimumFractionDigits:2, maximumFractionDigits:4}).format(item.price)} ${item.currency || ""}`.trim()
+              : "— · cours indisponible";
+
+            const changeCell = document.createElement("td");
+            changeCell.className = Number.isFinite(item.change_pct) ? (item.change_pct >= 0 ? "delta pos" : "delta neg") : "";
+            changeCell.textContent = Number.isFinite(item.change_pct)
+              ? `${item.change_pct > 0 ? "+" : ""}${item.change_pct.toLocaleString("fr-FR", {maximumFractionDigits:2})}%`
+              : "—";
+
+            const dateCell = document.createElement("td");
+            dateCell.textContent = item.as_of ? item.as_of.slice(0, 10) : "—";
+
+            const actionCell = document.createElement("td");
+            const quantLink = document.createElement("a");
+            quantLink.href = `quant-lab.html?ticker=${encodeURIComponent(item.symbol)}#kronos`;
+            quantLink.textContent = "Simuler";
+            actionCell.appendChild(quantLink);
+            row.append(symbolCell, priceCell, changeCell, dateCell, actionCell);
+            tbody.appendChild(row);
+          });
+        }
+        source.textContent = `${data.data_source || "Source inconnue"}${data.as_of ? ` · relevé au ${data.as_of.slice(0, 10)}` : ""}`;
+        status.textContent = `${restored ? "Dernier relevé restauré" : "Relevé actualisé"} · ${data.note || "Aucune note de provenance."}`;
+      }
+
+      async function refresh() {
+        const symbols = input.value.split(",").map(value => value.trim()).filter(Boolean).join(",");
+        if (!symbols) {
+          status.textContent = "Saisissez au moins un ticker.";
+          return;
+        }
+        localStorage.setItem("zenMonitorSymbols", symbols);
+        status.textContent = "Récupération des derniers cours disponibles…";
+        const button = document.getElementById("monitor-refresh");
+        button.disabled = true;
+        try {
+          const response = await fetch(`/api/market/monitor?symbols=${encodeURIComponent(symbols)}`);
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+          localStorage.setItem("zenMonitorLast", JSON.stringify(data));
+          render(data);
+        } catch (error) {
+          status.textContent = `Monitor indisponible : ${error.message}`;
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      form.addEventListener("submit", event => { event.preventDefault(); refresh(); });
+      refresh();
+    });
+  </script>
+</body>
+</html>

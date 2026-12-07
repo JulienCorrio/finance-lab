@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance Lab</title>
+  <link rel="stylesheet" href="/workspace-assets/workspace.css">
+  <script defer src="/workspace-assets/workspace.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="bar">
+    <div class="shell bar-inner">
+      <a class="brand" href="/" aria-current="page"><span class="mark" aria-hidden="true">F</span> Finance Lab</a>
+      <nav class="island" aria-label="Espaces">
+        <a href="/index.html">Marchés</a>
+        <a href="/analyse/">Analyse</a>
+        <a href="/simulations/">Simulation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <div class="workspace-grid">
+      <section class="intro" aria-labelledby="heading">
+        <h1 id="heading">Recherche et simulation financières</h1>
+        <p>Étudiez un actif, comparez les scénarios d’investissement et vérifiez le comportement d’une stratégie sur données historiques.</p>
+        <a class="action" href="/research.html">Explorer les marchés <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <section class="panel" aria-labelledby="watchlist-title">
+        <div class="panel-heading">
+          <h2 id="watchlist-title">Liste de suivi</h2>
+          <button type="button" class="quiet" id="export-list" hidden>Exporter en CSV</button>
+        </div>
+        <form id="asset-search" role="search">
+          <label for="asset-query">Nom de société, ticker ou ISIN</label>
+          <div class="search-row">
+            <input id="asset-query" type="search" maxlength="120" spellcheck="false" autocomplete="off" placeholder="Air Liquide, Nvidia, FR0000121014" aria-controls="asset-results">
+            <button type="submit" class="action">Rechercher</button>
+          </div>
+        </form>
+        <p class="feedback" id="asset-status" role="status"></p>
+        <ul class="results" id="asset-results" aria-label="Cotations trouvées" hidden></ul>
+        <ul id="watchlist" aria-label="Actifs suivis"></ul>
+        <p class="empty" id="empty-list">Ajoutez un actif pour retrouver sa fiche, son analyse ou lancer une simulation.</p>
+      </section>
+    </div>
+
+    <section class="modules" aria-label="Fonctionnalités">
+      <a href="/index.html">
+        <h2>Marchés <span aria-hidden="true">↗</span></h2>
+        <p>Cours européens, suivi des clôtures, études de cas et outils de valorisation.</p>
+      </a>
+      <a href="/analyse/">
+        <h2>Analyse avancée <span aria-hidden="true">↗</span></h2>
+        <p>États financiers, modèles DCF, signaux techniques, risque et construction de portefeuille.</p>
+      </a>
+      <a href="/simulations/">
+        <h2>Simulations historiques <span aria-hidden="true">↗</span></h2>
+        <p>Règles techniques, comparaison de paramètres, tests hors échantillon et rapports.</p>
+      </a>
+    </section>
+  </main>
+  <footer class="shell footer">Finance Lab · Recherche et simulations à visée éducative.</footer>
+</body>
+</html>

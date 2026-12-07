@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuantBacktest Pro | Backtesting éducatif</title>
+
+  <link rel="stylesheet" href="./static/ui.css">
+  <link rel="stylesheet" href="./static/vendor/fontawesome.css">
+  <script defer src="./static/vendor/plotly.min.js"></script>
+  <script defer src="./static/app.js"></script>
+</head>
+<body class="min-h-screen flex flex-col custom-scrollbar">
+
+  <a class="skip-link" href="#workspace">Aller au contenu</a>
+  <header class="workspace-header">
+    <div class="workspace-bar">
+      <a class="workspace-brand" href="/" aria-label="Retour à l’espace Finance">
+        <i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>QuantBacktest</span>
+      </a>
+      <nav class="workspace-island" aria-label="Outils">
+        <button type="button" onclick="switchTab('backtest')" id="tab-btn-backtest" aria-pressed="true">Simulation</button>
+        <button type="button" onclick="switchTab('solver')" id="tab-btn-solver" aria-pressed="false">Optimiseur</button>
+        <button type="button" onclick="switchTab('qbot')" id="tab-btn-qbot" aria-pressed="false">Qbot</button>
+        <button type="button" onclick="switchTab('search')" id="tab-btn-search" aria-pressed="false">Recherche</button>
+        <button type="button" onclick="switchTab('quantstats')" id="tab-btn-quantstats" aria-pressed="false">Rapports</button>
+        <button type="button" onclick="switchTab('catalogue')" id="tab-btn-catalogue" aria-pressed="false">Indicateurs</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <section class="workspace-intro">
+      <div>
+        <h1 id="workspace-title">Simulation de portefeuille</h1>
+        <p id="workspace-description">Configurez une stratégie et mesurez son comportement sur les cours historiques.</p>
+      </div>
+    </section>
+    <p id="workspace-feedback" class="workspace-feedback hidden" role="status" aria-live="polite"></p>
+    <details class="method-note">
+      <summary>Hypothèses des simulations</summary>
+      <p>Les univers prédéfinis reflètent leur composition actuelle, ce qui peut favoriser les titres survivants. Les devises restent celles des cours, et les ajustements dépendent du fournisseur.</p>
+    </details>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: BACKTEST & STRATEGY SIMULATOR                         -->
+    <!-- ============================================================ -->
+    <div id="tab-content-backtest" class="space-y-6">
+
+      <!-- Strategy Configuration Card -->
+      <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-4 shadow-xl">
+        
+        <!-- Header row with Presets and Mode Switcher -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-sliders text-sky-400"></i> Configuration Stratégie
+            </span>
+            <!-- Mode Switcher -->
+            <div class="flex bg-slate-950 p-0.5 rounded-lg border border-slate-800 text-xs">
+              <button type="button" onclick="setMode('dynamic')" id="mode-btn-dynamic" class="px-3 py-1 rounded-md font-semibold bg-sky-600 text-white transition">
+                Règles dynamiques
+              </button>
+              <button type="button" onclick="setMode('fixed')" id="mode-btn-fixed" class="px-3 py-1 rounded-md font-semibold text-gray-400 hover:text-white transition">
+                Poids fixes
+              </button>
+            </div>
+          </div>
+
+          <!-- Presets buttons -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-gray-400 mr-1">Modèles</span>
+            <button onclick="applyPreset('rsi_mean_reversion')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-sky-300 border border-sky-500/20">
+              RSI Reversion (Top 3)
+            </button>
+            <button onclick="applyPreset('tech_momentum')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-purple-300 border border-purple-500/20">
+              Tech Momentum 20
+            </button>
+            <button onclick="applyPreset('fixed_all_weather')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-emerald-300 border border-emerald-500/20">
+              All Weather Macro (Fixe)
+            </button>
+            <button onclick="applyPreset('crypto_swing')" class="text-[11px] px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 text-amber-300 border border-amber-500/20">
+              Crypto Swing
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Time Horizon and Account Settings -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+          <div>
+            <label class="block text-gray-400 mb-1 font-semibold">Profondeur Historique</label>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" onclick="setTimeHorizon(1)" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-center font-mono text-[10px] text-gray-300 border border-slate-700">1A</button>
+              <button type="button" onclick="setTimeHorizon(3)" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-center font-mono text-[10px] text-gray-300 border border-slate-700">3A</button>
+              <button type="button" onclick="setTimeHorizon(5)" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-center font-mono text-[10px] text-gray-300 border border-slate-700">5A</button>
+              <button type="button" onclick="setTimeHorizon(10)" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-center font-mono text-[10px] text-sky-400 font-bold border border-sky-600/50">10A</button>
+              <button type="button" onclick="setTimeHorizon(20)" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-center font-mono text-[10px] text-emerald-400 font-bold border border-emerald-600/50">20A</button>
+            </div>
+          </div>
+          <div>
+            <label for="param-start-date" class="block text-gray-400 mb-1 font-semibold">Date de début</label>
+            <input type="date" id="param-start-date" value="2015-01-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label for="param-end-date" class="block text-gray-400 mb-1 font-semibold">Date de fin (exclue)</label>
+            <input type="date" id="param-end-date" value="2024-01-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1 font-semibold">Capital Initial ($)</label>
+            <input type="number" id="param-capital" value="100000" step="5000" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-gray-400 mb-1 font-semibold">Benchmark Comparatif</label>
+            <select id="param-benchmark" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500">
+              <option value="SPY" selected>S&P 500 (SPY)</option>
+              <option value="QQQ">Nasdaq 100 (QQQ)</option>
+              <option value="URTH">MSCI World (URTH)</option>
+              <option value="BTC-USD">Bitcoin (BTC-USD)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MODE 1: DYNAMIC PORTFOLIO RULES BUILDER -->
+        <div id="dynamic-config-section" class="space-y-4 pt-2 border-t border-slate-800">
+          
+          <!-- Universe Selection & Asset Autocomplete Adder -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 text-xs">
+            <div class="md:col-span-8 space-y-1">
+              <div class="universe-header flex flex-wrap items-center justify-between gap-2">
+                <label for="param-universe-tickers" class="text-gray-300 font-bold flex items-center gap-1.5">
+                  <i class="fa-solid fa-layer-group text-sky-400"></i> Univers d’actifs
+                </label>
+                <div class="flex items-center gap-2">
+                  <label for="preset-universe-select" class="text-[11px] text-gray-400">Listes prédéfinies</label>
+                  <select id="preset-universe-select" onchange="loadPresetUniverse(this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-0.5 text-sky-400 text-xs">
+                    <option value="tech_leaders_20">US Tech Leaders (20 Actifs)</option>
+                    <option value="sp500_top_40">S&P 500 Leaders (40 Actifs)</option>
+                    <option value="etf_global_macro">ETFs Macro & Matières (13)</option>
+                    <option value="cac40_leaders">CAC 40 Leaders (13)</option>
+                    <option value="crypto_top_15">Crypto Top 15 (USD)</option>
+                  </select>
+                </div>
+              </div>
+              <textarea id="param-universe-tickers" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white font-mono text-xs focus:outline-none focus:border-sky-500">AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA, AVGO, AMD, NFLX, ADBE, CRM, INTC, CSCO, QCOM, ORCL, IBM, TXN, NOW, AMAT</textarea>
+            </div>
+
+            <!-- Quick Add Single Asset / ISIN Box -->
+            <div class="md:col-span-4 bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
+              <label class="text-[11px] font-bold text-gray-300 flex items-center gap-1">
+                <i class="fa-solid fa-plus-circle text-emerald-400"></i> Ajouter Actif / Crypto / ISIN
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input type="text" id="quick-add-input" placeholder="Ex: TTE.PA, Solana, FR0000120271..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white focus:outline-none focus:border-emerald-500">
+                <button type="button" onclick="quickResolveAndAdd()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-semibold text-xs">
+                  Ajouter
+                </button>
+              </div>
+              <p class="text-[10px] text-gray-500" id="quick-add-status" aria-live="polite">Recherche instantanée avec résolution automatique Yahoo/Stooq.</p>
+            </div>
+          </div>
+
+          <!-- Capacity, Ranking & Risk Bounds -->
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Max Actifs Détenus (K)</label>
+              <input type="number" id="param-max-positions" value="3" min="1" max="50" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-sky-500">
+              <span class="text-[10px] text-gray-500">Ex: détient les 3 meilleurs sur 20</span>
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Critère de Tri / Sélection</label>
+              <select id="param-ranking-metric" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500">
+                <option value="rsi_asc" selected>RSI le plus bas (Survendu Mean Reversion)</option>
+                <option value="rsi_desc">RSI le plus fort (Momentum Fort)</option>
+                <option value="roc_desc">Variation ROC (%) la plus forte</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Stop-Loss (%) <span class="text-gray-500">(optionnel)</span></label>
+              <input type="number" id="param-stop-loss" placeholder="Ex: 8 (pour -8%)" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-rose-500">
+            </div>
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Take-Profit (%) <span class="text-gray-500">(optionnel)</span></label>
+              <input type="number" id="param-take-profit" placeholder="Ex: 25 (pour +25%)" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-emerald-500">
+            </div>
+          </div>
+
+          <!-- Technical Criteria Builders: Entry & Exit -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <!-- Buy / Entry Rules -->
+            <div class="bg-slate-950/70 p-3 rounded-xl border border-emerald-900/30 space-y-2">
+              <div class="flex items-center justify-between pb-1 border-b border-emerald-900/40">
+                <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-arrow-up"></i> Critères d'Achat (Entrée en Position)
+                </span>
+                <button type="button" onclick="addEntryRuleRow()" class="text-[11px] px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-700 rounded hover:bg-emerald-900 font-semibold">
+                  + Ajouter Règle
+                </button>
+              </div>
+              <div id="entry-rules-container" class="space-y-2">
+                <!-- Injected Rows -->
+              </div>
+            </div>
+
+            <!-- Sell / Exit Rules -->
+            <div class="bg-slate-950/70 p-3 rounded-xl border border-rose-900/30 space-y-2">
+              <div class="flex items-center justify-between pb-1 border-b border-rose-900/40">
+                <span class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-circle-arrow-down"></i> Critères de Vente (Débouclage)
+                </span>
+                <button type="button" onclick="addExitRuleRow()" class="text-[11px] px-2 py-0.5 bg-rose-950 text-rose-300 border border-rose-700 rounded hover:bg-rose-900 font-semibold">
+                  + Ajouter Règle
+                </button>
+              </div>
+              <div id="exit-rules-container" class="space-y-2">
+                <!-- Injected Rows -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MODE 2: FIXED PORTFOLIO CONFIG -->
+        <div id="fixed-config-section" class="space-y-4 pt-2 border-t border-slate-800 hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-gray-300">Pondérations Cibles de Portefeuille</span>
+              <button type="button" onclick="addFixedAssetRow()" class="text-xs px-2.5 py-1 bg-slate-800 text-sky-400 rounded-lg hover:bg-slate-700 font-semibold">
+                + Ajouter Actif
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-gray-400">Rééquilibrage :</span>
+              <select id="fixed-rebalance-freq" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white text-xs">
+                <option value="monthly" selected>Mensuel (Classique)</option>
+                <option value="quarterly">Trimestriel</option>
+                <option value="yearly">Annuel</option>
+                <option value="weekly">Hebdomadaire</option>
+                <option value="daily">Quotidien</option>
+                <option value="never">Buy & Hold (Aucun)</option>
+              </select>
+            </div>
+          </div>
+          <div id="fixed-assets-container" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-56 overflow-y-auto custom-scrollbar">
+            <!-- Asset rows -->
+          </div>
+          <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800 text-gray-400">
+            <span>Somme des Pondérations :</span>
+            <span id="fixed-total-pct" class="font-mono font-bold text-sm text-white">100%</span>
+          </div>
+        </div>
+
+        <!-- Simulation Launch Bar -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-800">
+          <div class="flex items-center gap-4 text-[11px] text-gray-400">
+            <span>Frais par ordre : <strong class="text-gray-200">0.05%</strong></span>
+            <span>Slippage : <strong class="text-gray-200">0.02%</strong></span>
+            <span>Moteur : <strong class="text-emerald-400">yfinance + Stooq Parquet</strong></span>
+          </div>
+          <button type="button" onclick="executeBacktest()" id="btn-run-backtest" class="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-700 hover:from-sky-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-sky-600/30 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-play"></i> Lancer la Simulation Quantitative
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ==================== RESULTS SECTION (CENTERED FULL-WIDTH LAYOUT) ==================== -->
+      <div id="results-display-area" class="hidden w-full space-y-6">
+        <div id="backtest-warnings" class="hidden" role="status"></div>
+
+        <!-- 1. Dedicated KPI Cards Banner (Clean 8-Metrics Grid) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">Rendement Total</span>
+            <div class="text-lg font-black text-emerald-400 mt-0.5" id="kpi-total-return">-- %</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-bench-return">vs SPY: --</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">Ratio de Sharpe</span>
+            <div class="text-lg font-black text-sky-400 mt-0.5" id="kpi-sharpe">--</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-sortino">Sortino: --</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">Max Drawdown</span>
+            <div class="text-lg font-black text-rose-400 mt-0.5" id="kpi-max-dd">-- %</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-calmar">Calmar: --</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">CAGR (Annuel)</span>
+            <div class="text-lg font-black text-purple-400 mt-0.5" id="kpi-cagr">-- %</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-volatility">Vol: -- %</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">Taux de Gain</span>
+            <div class="text-lg font-black text-amber-400 mt-0.5" id="kpi-winrate">-- %</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-trades-count">0 trades</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">Profit Factor</span>
+            <div class="text-lg font-black text-indigo-400 mt-0.5" id="kpi-profit-factor">--</div>
+            <span class="text-[10px] text-gray-500 font-mono">Gains / Pertes</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">VaR 95% (Journalier)</span>
+            <div class="text-lg font-black text-orange-400 mt-0.5" id="kpi-var">-- %</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-cvar">CVaR: --</span>
+          </div>
+          <div class="glass-card p-3 rounded-xl border border-slate-800">
+            <span class="text-[11px] text-gray-400 block font-medium">Capital Final</span>
+            <div class="text-lg font-black text-white mt-0.5" id="kpi-final-equity">$100,000</div>
+            <span class="text-[10px] text-gray-500 font-mono" id="kpi-pnl-total">PnL: $0</span>
+          </div>
+        </div>
+
+        <!-- 2. Results Sub-Tabs Navigation (Clean separation of visual charts & tables) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+          <div class="flex flex-wrap items-center gap-1 text-xs font-semibold">
+            <button onclick="setResultsSubTab('charts')" id="subtab-btn-charts" class="px-3.5 py-1.5 rounded-lg bg-sky-600 text-white shadow">
+              <i class="fa-solid fa-chart-line mr-1"></i> Performance
+            </button>
+            <button onclick="setResultsSubTab('allocations')" id="subtab-btn-allocations" class="px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white">
+              <i class="fa-solid fa-chart-pie mr-1"></i> Allocations
+            </button>
+            <button onclick="setResultsSubTab('matrix')" id="subtab-btn-matrix" class="px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white">
+              <i class="fa-solid fa-calendar-days mr-1"></i> Rendements mensuels
+            </button>
+            <button onclick="setResultsSubTab('trades')" id="subtab-btn-trades" class="px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white">
+              <i class="fa-solid fa-receipt mr-1"></i> Journal des Ordres (<span id="subtab-trades-badge">0</span>)
+            </button>
+          </div>
+          <div id="subtab-quick-qs-link"></div>
+        </div>
+
+        <!-- 3. Sub-Tab 1: Performance & Drawdown Centered Charts -->
+        <div id="subtab-view-charts" class="w-full space-y-5">
+          <!-- Equity Curve Box (100% Full Width Centered) -->
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 w-full">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <h3 class="text-xs font-bold text-gray-300 flex items-center gap-2">
+                <i class="fa-solid fa-chart-line text-sky-400"></i> Courbe d'Équité : Portefeuille vs Benchmark (Sur 10-20 Ans)
+              </h3>
+              <div class="text-[11px] text-gray-400 font-mono">Zoom, Pan & Curseur Unifié</div>
+            </div>
+            <div id="plotly-equity-container" class="w-full h-80 chart-container-center">
+              <div class="w-full h-full flex items-center justify-center text-gray-500 text-xs">
+                Cliquez sur "Lancer la Simulation" pour afficher les courbes de performance.
+              </div>
+            </div>
+          </div>
+
+          <!-- Drawdown Chart Box (100% Full Width Centered) -->
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 w-full">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <h3 class="text-xs font-bold text-gray-300 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-trend-down text-rose-400"></i> Profil de Drawdown Sous-Jacent (Underwater %)
+              </h3>
+              <span class="text-[11px] text-rose-400 font-bold font-mono" id="drawdown-legend-label">Max Drawdown : --%</span>
+            </div>
+            <div id="plotly-drawdown-container" class="w-full h-48 chart-container-center">
+              <div class="w-full h-full flex items-center justify-center text-gray-500 text-xs">
+                Graphique de Drawdown calculé post-simulation.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Sub-Tab 2: Historical Asset Allocations (Stacked Area Chart) -->
+        <div id="subtab-view-allocations" class="glass-card rounded-2xl p-5 border border-slate-800 hidden space-y-3 w-full">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <div>
+              <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-chart-pie text-purple-400"></i> Rotation et Pondérations Dynamiques dans le Temps (%)
+              </h3>
+              <p class="text-[11px] text-gray-400">Visualise quels actifs ont été achetés, détenus ou vendus, et la part en Cash.</p>
+            </div>
+          </div>
+          <div id="plotly-allocations-container" class="w-full h-80 chart-container-center">
+            <div class="w-full h-full flex items-center justify-center text-gray-500 text-xs">
+              Exécutez un backtest pour afficher la dynamique d'allocation.
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Sub-Tab 3: Monthly Heatmap Matrix -->
+        <div id="subtab-view-matrix" class="glass-card rounded-2xl p-5 border border-slate-800 hidden space-y-3 w-full">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-calendar-days text-sky-400"></i> Matrice des Rendements Mensuels et Performance YTD
+            </h3>
+            <span class="text-[11px] text-gray-400">Couleurs : Vert (&gt; 0) / Rouge (&lt; 0)</span>
+          </div>
+          <div id="monthly-returns-container" class="overflow-x-auto text-xs custom-scrollbar">
+            <p class="text-gray-500 text-center py-6">Données calculées après la simulation.</p>
+          </div>
+        </div>
+
+        <!-- 6. Sub-Tab 4: Orders & Trades Audit Log -->
+        <div id="subtab-view-trades" class="glass-card rounded-2xl p-5 border border-slate-800 hidden space-y-3 w-full">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-indigo-400"></i> Journal d'Exécution des Ordres & Signaux Déclencheurs
+            </h3>
+            <input type="text" id="trades-search-filter" oninput="filterTradesTable(this.value)" placeholder="Filtrer par actif (ex: AAPL, VENTE)..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white">
+          </div>
+          <div id="trades-table-container" class="max-h-96 overflow-y-auto text-xs custom-scrollbar">
+            <p class="text-gray-500 text-center py-6">Aucun trade exécuté.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: MULTI-STRATEGY SOLVER & OPTIMIZER                     -->
+    <!-- ============================================================ -->
+    <div id="tab-content-solver" class="space-y-6 hidden">
+      <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-5">
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-microchip text-indigo-400"></i> Solver & Optimiseur Multi-Stratégies
+            </h2>
+            <p class="text-xs text-gray-400 mt-1">
+              Explore automatiquement toutes les combinaisons possibles (RSI, Croisement de Moyennes Mobiles, MACD, Bandes de Bollinger, Momentum ROC) 
+              ou trouve le meilleur panier d'actifs historiquement avec détail complet de chaque test.
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <label for="solver-train-ratio" class="text-xs text-gray-400 font-semibold">Entraînement :</label>
+            <div class="flex items-center gap-1">
+              <input id="solver-train-ratio" type="number" min="50" max="90" step="5" value="70" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-sky-400 font-bold focus:outline-none focus:border-sky-500" aria-describedby="solver-train-ratio-help">
+              <span class="text-xs text-gray-400">%</span>
+            </div>
+            <span class="text-xs text-gray-400 font-semibold">Objectif :</span>
+            <select id="solver-objective" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-sky-400 font-bold focus:outline-none focus:border-sky-500">
+              <option value="sharpe" selected>Maximiser Sharpe Ratio</option>
+              <option value="return">Maximiser Rendement Total</option>
+              <option value="calmar">Maximiser Calmar Ratio (Rendement/Drawdown)</option>
+              <option value="win_rate">Maximiser Win Rate (%)</option>
+            </select>
+          </div>
+        </div>
+        <p id="solver-train-ratio-help" class="text-xs text-gray-500 -mt-3">Le Solver choisit les paramètres sur la période d’entraînement et mesure ensuite leur résultat sur les données hors échantillon.</p>
+
+        <!-- Strategy Selector for the Solver -->
+        <div class="flex flex-wrap items-center gap-2 p-2 bg-slate-950/80 rounded-xl border border-slate-800 text-xs">
+          <span class="text-gray-400 font-bold px-2">Famille de Stratégie :</span>
+          <button type="button" onclick="setSolverStrategyType('rsi_grid')" id="solver-type-btn-rsi_grid" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-semibold shadow">
+            RSI Mean Reversion
+          </button>
+          <button type="button" onclick="setSolverStrategyType('ma_cross_grid')" id="solver-type-btn-ma_cross_grid" class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-white font-semibold">
+            Croisement MA (SMA/EMA)
+          </button>
+          <button type="button" onclick="setSolverStrategyType('macd_grid')" id="solver-type-btn-macd_grid" class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-white font-semibold">
+            MACD Momentum
+          </button>
+          <button type="button" onclick="setSolverStrategyType('bbands_grid')" id="solver-type-btn-bbands_grid" class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-white font-semibold">
+            Bollinger Bands (%B)
+          </button>
+          <button type="button" onclick="setSolverStrategyType('momentum_roc_grid')" id="solver-type-btn-momentum_roc_grid" class="px-3 py-1.5 rounded-lg text-gray-400 hover:text-white font-semibold">
+            Momentum ROC
+          </button>
+          <button type="button" onclick="setSolverStrategyType('best_assets')" id="solver-type-btn-best_assets" class="px-3 py-1.5 rounded-lg text-amber-400 hover:text-white font-semibold border border-amber-500/30">
+            🏆 Panier d'Actifs Optimal
+          </button>
+        </div>
+
+        <!-- Dynamic Parameter Inputs for Solver depending on strategy type -->
+        <div id="solver-dynamic-params-container" class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
+          <!-- Injected via app.js -->
+        </div>
+
+        <!-- Solver Actions -->
+        <div class="flex items-center justify-between pt-2">
+          <div class="text-xs text-gray-400" id="solver-combinations-counter">
+            Espace d'exploration : <strong>Test combinatoire multi-actifs</strong>
+          </div>
+          <button type="button" onclick="executeSolver()" id="btn-run-solver" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+            <i class="fa-solid fa-play"></i> Lancer la Résolution du Solver
+          </button>
+        </div>
+
+        <!-- Solver Results Section -->
+        <div id="solver-results-section" class="space-y-4 pt-4 border-t border-slate-800 hidden">
+          <div id="solver-warnings" class="hidden" role="status"></div>
+          <!-- Winner Box -->
+          <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-950/70 via-slate-900 to-slate-950 border border-emerald-500/40 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-trophy"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                  Meilleure Combinaison Validée par le Solver
+                  <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30 font-mono" id="solver-winner-badge">Score: --</span>
+                </h4>
+                <p class="text-xs text-gray-300 mt-0.5 font-mono" id="solver-winner-desc">
+                  --
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openSolverDetailModal(0)" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold text-xs rounded-lg transition border border-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-line"></i> Voir Détail & Courbe
+              </button>
+              <button id="solver-apply-winner" onclick="applySolverWinner()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-lg transition shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-check"></i> Appliquer & Lancer
+              </button>
+            </div>
+          </div>
+
+          <!-- Leaderboard Table -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold text-gray-300 flex items-center gap-2">
+                <i class="fa-solid fa-ranking-star text-amber-400"></i> Top Stratégies Découvertes (Cliquez sur une ligne pour voir son graphique & détail)
+              </h4>
+              <span class="text-[11px] text-gray-500">Cliquez sur "Détail" pour voir la courbe et les actifs détenus/vendus</span>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-xs text-left text-gray-300">
+                <thead class="bg-slate-950 text-gray-400 border-b border-slate-800 font-semibold">
+                  <tr>
+                    <th class="py-2.5 px-3">Rang</th>
+                    <th class="py-2.5 px-3">Stratégie & Paramètres</th>
+                    <th class="py-2.5 px-3 text-sky-400 font-bold">Sharpe</th>
+                    <th class="py-2.5 px-3 text-emerald-400">Rendement %</th>
+                    <th class="py-2.5 px-3">CAGR %</th>
+                    <th class="py-2.5 px-3 text-rose-400">Max DD %</th>
+                    <th class="py-2.5 px-3">Calmar</th>
+                    <th class="py-2.5 px-3 text-amber-300">Win Rate %</th>
+                    <th class="py-2.5 px-3">Trades</th>
+                    <th class="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="solver-leaderboard-body" class="divide-y divide-slate-800 font-mono text-xs">
+                  <!-- Injected rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB: QBOT MULTI-FACTOR MODEL & INVESTOOL SCREENER           -->
+    <!-- ============================================================ -->
+    <div id="tab-content-qbot" class="space-y-6 hidden">
+      <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-5">
+        
+        <!-- Tab Header & Sub-Navigation -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-robot"></i>
+              </span>
+              <h2 class="text-base font-extrabold text-white">Qbot Institutional Quantitative Suite</h2>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">UFund-Me / Qbot</span>
+            </div>
+            <p class="text-xs text-gray-400 mt-1">
+              Architecture quantitative complète inspirée du framework Qbot : Modèle Multi-Facteurs (MFM Alpha Z-Scores), Cribleur InvesTool temps réel, et Stratégies Classiques (Turtle, Dual Thrust, Risk Parity).
+            </p>
+          </div>
+
+          <!-- Qbot Sub-Tabs -->
+          <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
+            <button type="button" onclick="switchQbotSubTab('mfm')" id="qbot-subtab-btn-mfm" class="px-3.5 py-1.5 rounded-lg bg-fuchsia-600 text-white transition shadow flex items-center gap-1.5">
+              <i class="fa-solid fa-brain"></i> Modèle Multi-Facteurs
+            </button>
+            <button type="button" onclick="switchQbotSubTab('screener')" id="qbot-subtab-btn-screener" class="px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-filter"></i> Cribleur InvesTool
+            </button>
+            <button type="button" onclick="switchQbotSubTab('classic')" id="qbot-subtab-btn-classic" class="px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved"></i> Stratégies Classiques
+            </button>
+          </div>
+        </div>
+
+        <!-- ================= PANEL 1: MULTI-FACTOR MODEL (MFM) ================= -->
+        <div id="qbot-subtab-panel-mfm" class="space-y-5">
+          <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-fuchsia-400"></i> Pondération des Facteurs Alpha (Normalisation Z-Score Cross-Sectionnelle)
+              </h3>
+              <button type="button" onclick="resetQbotFactorWeights()" class="text-[11px] text-gray-400 hover:text-white transition underline">
+                Réinitialiser les Poids
+              </button>
+            </div>
+            <p class="text-xs text-gray-400">
+              Chaque facteur est calculé sur l'ensemble de l'univers, centré-réduit via un Z-Score (écrêté à [-3; +3]), puis combiné linéairement selon vos pondérations pour générer un Alpha Score composite (0 à 100).
+            </p>
+
+            <!-- 5 Factor Sliders -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 pt-2">
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-sky-400 font-bold">Momentum ROC</span>
+                  <span id="weight-val-momentum" class="font-mono text-white font-bold">35%</span>
+                </div>
+                <input type="range" id="qbot-slider-momentum" min="0" max="100" value="35" oninput="updateQbotWeightDisplay('momentum')" class="w-full accent-sky-500">
+                <span class="text-[10px] text-gray-500 block">ROC 63 jours (3 mois)</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-indigo-400 font-bold">Force de Tendance</span>
+                  <span id="weight-val-trend" class="font-mono text-white font-bold">20%</span>
+                </div>
+                <input type="range" id="qbot-slider-trend" min="0" max="100" value="20" oninput="updateQbotWeightDisplay('trend')" class="w-full accent-indigo-500">
+                <span class="text-[10px] text-gray-500 block">Écart EMA 20 / SMA 100</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-emerald-400 font-bold">Basse Volatilité</span>
+                  <span id="weight-val-lowvol" class="font-mono text-white font-bold">15%</span>
+                </div>
+                <input type="range" id="qbot-slider-lowvol" min="0" max="100" value="15" oninput="updateQbotWeightDisplay('lowvol')" class="w-full accent-emerald-500">
+                <span class="text-[10px] text-gray-500 block">Inverse Volatilité 21j</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-amber-400 font-bold">Flux de Fonds (MFI)</span>
+                  <span id="weight-val-mfi" class="font-mono text-white font-bold">15%</span>
+                </div>
+                <input type="range" id="qbot-slider-mfi" min="0" max="100" value="15" oninput="updateQbotWeightDisplay('mfi')" class="w-full accent-amber-500">
+                <span class="text-[10px] text-gray-500 block">Money Flow Index 14j</span>
+              </div>
+
+              <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-purple-400 font-bold">Mean Reversion</span>
+                  <span id="weight-val-reversion" class="font-mono text-white font-bold">15%</span>
+                </div>
+                <input type="range" id="qbot-slider-reversion" min="0" max="100" value="15" oninput="updateQbotWeightDisplay('reversion')" class="w-full accent-purple-500">
+                <span class="text-[10px] text-gray-500 block">RSI Survendu (100 - RSI)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MFM Execution Parameters -->
+          <div class="grid grid-cols-1 md:grid-cols-6 gap-3 text-xs">
+            <div class="md:col-span-2">
+              <label class="block text-gray-400 mb-1 font-semibold">Univers d'Actifs à Sélectionner</label>
+              <input type="text" id="qbot-mfm-universe" value="AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA, AMD, NFLX, ADBE, CRM, AVGO, QCOM, SPY, QQQ" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-fuchsia-500">
+              <span class="text-[10px] text-gray-500 mt-1 block">Séparez par virgules (ou utilisez le Cribleur)</span>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Top K Actifs Détenus</label>
+              <select id="qbot-mfm-topk" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-fuchsia-500">
+                <option value="3">Top 3 Actifs</option>
+                <option value="5" selected>Top 5 Actifs</option>
+                <option value="7">Top 7 Actifs</option>
+                <option value="10">Top 10 Actifs</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Mode de Pondération</label>
+              <select id="qbot-mfm-alloc-mode" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-fuchsia-500">
+                <option value="equal" selected>Équipondéré (Equal Weight)</option>
+                <option value="risk_parity">Parité de Risque (Inv. Volatilité)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Rééquilibrage</label>
+              <select id="qbot-mfm-rebalance-freq" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-fuchsia-500">
+                <option value="monthly" selected>Mensuel (Recommandé)</option>
+                <option value="weekly">Hebdomadaire</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-gray-400 mb-1 font-semibold">Période Début / Fin</label>
+              <div class="grid grid-cols-2 gap-1">
+                <input type="date" id="qbot-mfm-start-date" value="2018-01-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1.5 text-white font-mono text-[11px] text-center">
+                <input type="date" id="qbot-mfm-end-date" value="2024-01-01" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1.5 text-white font-mono text-[11px] text-center">
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs text-gray-400">
+              Moteur MFM : <strong class="text-fuchsia-400">Rotation systématique mensuelle sur Alpha Scores</strong>
+            </span>
+            <button type="button" onclick="executeQbotMFM()" id="btn-run-qbot-mfm" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-fuchsia-600/30 transition flex items-center gap-2">
+              <i class="fa-solid fa-play"></i> Lancer la Simulation Multi-Facteurs Qbot
+            </button>
+          </div>
+
+          <!-- MFM Results Container -->
+          <div id="qbot-mfm-results-container" class="space-y-5 pt-4 border-t border-slate-800 hidden">
+            <div id="qbot-mfm-warnings" class="hidden" role="status"></div>
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="qbot-mfm-kpi-grid">
+              <!-- Injected by app.js -->
+            </div>
+
+            <!-- Centered Plotly Chart -->
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-gray-200 flex items-center gap-2">
+                  <i class="fa-solid fa-chart-line text-fuchsia-400"></i> Courbe de Performance Qbot Alpha vs Benchmark (SPY)
+                </h4>
+                <button type="button" id="btn-open-qbot-mfm-report" class="text-xs px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-invoice"></i> Voir Rapport QuantStats Complet
+                </button>
+              </div>
+              <div id="plotly-qbot-mfm-container" class="w-full h-80 chart-container-center"></div>
+            </div>
+
+            <!-- Trades log table -->
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <h4 class="text-xs font-bold text-gray-200 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-sky-400"></i> Journal des Rotations & Arbitrages Alpha
+              </h4>
+              <div class="overflow-x-auto rounded-lg border border-slate-800 max-h-72 custom-scrollbar">
+                <table class="w-full text-xs text-left text-gray-300">
+                  <thead class="bg-slate-900 text-gray-400 border-b border-slate-800 sticky top-0">
+                    <tr>
+                      <th class="py-2 px-3">Date</th>
+                      <th class="py-2 px-3">Actif</th>
+                      <th class="py-2 px-3">Type</th>
+                      <th class="py-2 px-3">Prix</th>
+                      <th class="py-2 px-3">Montant</th>
+                      <th class="py-2 px-3">PnL Réalisé</th>
+                      <th class="py-2 px-3">Raison Stratégique</th>
+                    </tr>
+                  </thead>
+                  <tbody id="qbot-mfm-trades-body" class="divide-y divide-slate-800 font-mono text-xs">
+                    <!-- Injected by app.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= PANEL 2: INVESTOOL SCREENER ================= -->
+        <div id="qbot-subtab-panel-screener" class="space-y-5 hidden">
+          <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-2">
+                  <i class="fa-solid fa-filter text-amber-400"></i> Cribleur InvesTool & Scanner de Signaux
+                </h3>
+                <p class="text-xs text-gray-400 mt-1">
+                  Évalue instantanément les variations multi-horizons (1J, 1M, 6M, 1A), RSI, distances aux moyennes mobiles 50/200, volatilité et attribue un Score Alpha Qbot (0-100) avec badge de signal.
+                </p>
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] text-gray-500">Univers :</span>
+                <button type="button" onclick="loadScreenerPreset('tech')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-[11px] text-sky-300 border border-sky-500/20">Tech Leaders (12)</button>
+                <button type="button" onclick="loadScreenerPreset('sp500')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-[11px] text-purple-300 border border-purple-500/20">S&P 500 Top (15)</button>
+                <button type="button" onclick="loadScreenerPreset('crypto')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-[11px] text-amber-300 border border-amber-500/20">Crypto (10)</button>
+                <button type="button" onclick="loadScreenerPreset('cac40')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-[11px] text-emerald-300 border border-emerald-500/20">CAC 40 Leaders (10)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 text-xs">
+              <div class="md:col-span-3">
+                <label class="block text-gray-400 mb-1 font-semibold">Tickers à Analyser</label>
+                <input type="text" id="qbot-screener-tickers" value="AAPL, MSFT, NVDA, GOOGL, AMZN, META, TSLA, AMD, NFLX, ADBE, CRM, AVGO, SPY, QQQ, BTC-USD, ETH-USD" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono focus:outline-none focus:border-amber-500">
+              </div>
+              <div class="flex items-end">
+                <button type="button" onclick="executeQbotScreener()" id="btn-run-qbot-screener" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-xs shadow-lg shadow-amber-600/30 transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-radar"></i> Scanner l'Univers avec InvesTool
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screener Results Table -->
+          <div id="qbot-screener-results-container" class="space-y-3 hidden">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <h4 class="text-xs font-bold text-gray-200 flex items-center gap-2">
+                  <i class="fa-solid fa-table-list text-amber-400"></i> Résultats du Scan InvesTool (<span id="screener-count-badge" class="text-amber-400">0</span> actifs analysés)
+                </h4>
+                <div class="flex items-center gap-2 text-xs">
+                  <input type="text" id="screener-filter-input" oninput="filterScreenerTable()" placeholder="Filtrer ticker/signal..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-white text-xs w-48 focus:outline-none focus:border-amber-500">
+                </div>
+              </div>
+              <button type="button" onclick="addSelectedScreenerToBacktest()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs rounded-lg transition shadow flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i> Envoyer les Meilleurs Actifs en Backtest
+              </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-xs text-left text-gray-300">
+                <thead class="bg-slate-950 text-gray-400 border-b border-slate-800 font-semibold">
+                  <tr>
+                    <th class="py-2.5 px-3">Ticker</th>
+                    <th class="py-2.5 px-3">Prix</th>
+                    <th class="py-2.5 px-3">Var 1J</th>
+                    <th class="py-2.5 px-3">Var 1M</th>
+                    <th class="py-2.5 px-3">Var 6M</th>
+                    <th class="py-2.5 px-3">RSI (14)</th>
+                    <th class="py-2.5 px-3">Dist. SMA 50</th>
+                    <th class="py-2.5 px-3">Dist. SMA 200</th>
+                    <th class="py-2.5 px-3">Volatilité Ann.</th>
+                    <th class="py-2.5 px-3 text-center">Score Alpha Qbot</th>
+                    <th class="py-2.5 px-3 text-center">Recommandation Signal</th>
+                    <th class="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="qbot-screener-table-body" class="divide-y divide-slate-800 font-mono text-xs">
+                  <!-- Injected via app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= PANEL 3: CLASSIC STRATEGIES ================= -->
+        <div id="qbot-subtab-panel-classic" class="space-y-5 hidden">
+          <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+            <h3 class="text-xs font-bold text-gray-200 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-sky-400"></i> Catalogue de Stratégies Classiques Qbot (UFund-Me/Qbot)
+            </h3>
+            <p class="text-xs text-gray-400">
+              Exécutez en 1 clic les stratégies de référence éprouvées de la littérature quantitative intégrées au bot Qbot.
+            </p>
+
+            <!-- 3 Classic Strategy Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+              <div onclick="selectQbotClassicStrategy('turtle_donchian')" id="classic-card-turtle_donchian" class="p-4 rounded-xl bg-slate-900 border-2 border-sky-500 cursor-pointer space-y-2 transition hover:border-sky-400">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-trend-up text-sky-400"></i> Turtle Trading
+                  </span>
+                  <span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded border border-sky-500/30">Donchian Breakout</span>
+                </div>
+                <p class="text-xs text-gray-400">
+                  Système légendaire Dennis & Eckhardt. Achat lors du plus haut 20 jours, sortie sur cassure du plus bas 10 jours.
+                </p>
+              </div>
+
+              <div onclick="selectQbotClassicStrategy('dual_thrust')" id="classic-card-dual_thrust" class="p-4 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer space-y-2 transition hover:border-purple-400">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-purple-400"></i> Dual Thrust
+                  </span>
+                  <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded border border-purple-500/30">Range Breakout</span>
+                </div>
+                <p class="text-xs text-gray-400">
+                  Michael Chalek. Calcul dynamique du range des N jours passés et entrées/sorties asymétriques sur Open ± K*Range.
+                </p>
+              </div>
+
+              <div onclick="selectQbotClassicStrategy('risk_parity')" id="classic-card-risk_parity" class="p-4 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer space-y-2 transition hover:border-emerald-400">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-scale-balanced text-emerald-400"></i> Parité de Risque
+                  </span>
+                  <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">All-Weather</span>
+                </div>
+                <p class="text-xs text-gray-400">
+                  Modèle Ray Dalio / Bridgewater. Alloue les poids inversement à la volatilité pour égaliser les contributions au risque.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Classic Strategy Config Inputs -->
+          <div id="qbot-classic-params-container" class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs">
+            <!-- Injected by app.js -->
+          </div>
+
+          <div class="flex items-center justify-between pt-2">
+            <span class="text-xs text-gray-400">
+              Stratégie active : <strong class="text-white" id="qbot-active-strategy-name">Turtle Trading</strong>
+            </span>
+            <button type="button" onclick="executeQbotClassicStrategy()" id="btn-run-qbot-classic" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-500 hover:to-purple-500 text-white font-bold text-xs shadow-lg shadow-sky-600/30 transition flex items-center gap-2">
+              <i class="fa-solid fa-play"></i> Exécuter la Stratégie Qbot
+            </button>
+          </div>
+
+          <!-- Classic Strategy Results Container -->
+          <div id="qbot-classic-results-container" class="space-y-5 pt-4 border-t border-slate-800 hidden">
+            <div id="qbot-classic-warnings" class="hidden" role="status"></div>
+            <!-- KPIs -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="qbot-classic-kpi-grid">
+              <!-- Injected by app.js -->
+            </div>
+
+            <!-- Centered Plotly Chart -->
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-gray-200 flex items-center gap-2">
+                  <i class="fa-solid fa-chart-line text-sky-400"></i> Courbe de Performance Stratégie vs SPY
+                </h4>
+                <button type="button" id="btn-open-qbot-classic-report" class="text-xs px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-invoice"></i> Voir Rapport QuantStats Complet
+                </button>
+              </div>
+              <div id="plotly-qbot-classic-container" class="w-full h-80 chart-container-center"></div>
+            </div>
+
+            <!-- Trades log table -->
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+              <h4 class="text-xs font-bold text-gray-200 flex items-center gap-2">
+                <i class="fa-solid fa-list-check text-sky-400"></i> Journal des Ordres Exécutés
+              </h4>
+              <div class="overflow-x-auto rounded-lg border border-slate-800 max-h-72 custom-scrollbar">
+                <table class="w-full text-xs text-left text-gray-300">
+                  <thead class="bg-slate-900 text-gray-400 border-b border-slate-800 sticky top-0">
+                    <tr>
+                      <th class="py-2 px-3">Date</th>
+                      <th class="py-2 px-3">Actif</th>
+                      <th class="py-2 px-3">Type</th>
+                      <th class="py-2 px-3">Prix</th>
+                      <th class="py-2 px-3">Volume</th>
+                      <th class="py-2 px-3">Valeur ($)</th>
+                      <th class="py-2 px-3">PnL Réalisé ($)</th>
+                      <th class="py-2 px-3">Motif Exécution</th>
+                    </tr>
+                  </thead>
+                  <tbody id="qbot-classic-trades-body" class="divide-y divide-slate-800 font-mono text-xs">
+                    <!-- Injected by app.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: UNIVERSAL ASSET SEARCH & TICKER RESOLVER              -->
+    <!-- ============================================================ -->
+    <div id="tab-content-search" class="space-y-6 hidden">
+      <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-magnifying-glass text-amber-400"></i> Recherche Universelle d'Actifs (Actions, ETFs, Cryptos, ISIN)
+          </h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Tapez n'importe quel ticker, nom d'entreprise (ex: <em>LVMH</em>, <em>Total</em>, <em>Apple</em>), crypto (ex: <em>Solana</em>, <em>Bitcoin</em>) 
+            ou numéro ISIN (ex: <em>FR0000120271</em>). Notre moteur le résout instantanément et permet de l'incorporer dans vos portefeuilles.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-search absolute left-3 top-3 text-gray-500 text-xs"></i>
+            <input type="text" id="universal-search-input" aria-label="Actif à rechercher" onkeyup="handleUniversalSearch(event)" placeholder="Tapez un nom, ticker, crypto ou code ISIN (ex: FR0000120271, BTC, Solana, LVMH)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 font-mono">
+          </div>
+          <button type="button" onclick="triggerUniversalSearch()" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl transition shadow">
+            Rechercher
+          </button>
+        </div>
+
+        <!-- Search Results List -->
+        <div id="search-results-container" aria-live="polite" class="space-y-2 pt-2">
+          <p class="text-xs text-gray-500 text-center py-8">Effectuez une recherche pour visualiser les actifs et les ajouter en 1 clic.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: ENHANCED QUANTSTATS TEAR SHEET (BOTTOM CLIPPING FIXED) -->
+    <!-- ============================================================ -->
+    <div id="tab-content-quantstats" class="space-y-4 hidden">
+      <div class="glass-card p-4 rounded-2xl border border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-invoice"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white">Rapport QuantStats</h2>
+            <p class="text-xs text-gray-400">Rapport complet avec métriques de risque (VaR, CVaR, Sortino, Calmar), distribution des rendements et stress tests.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="quantstats-open" onclick="openReportInNewTab()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir dans un nouvel onglet
+          </button>
+        </div>
+      </div>
+
+      <!-- Container with extra height & padding to prevent date clipping -->
+      <div class="rounded-2xl border border-slate-800 overflow-hidden bg-slate-950 h-[960px] relative shadow-2xl pb-8">
+        <iframe id="quantstats-iframe" title="Rapport de performance QuantStats" src="about:blank" class="w-full h-full border-none pb-12"></iframe>
+        <div id="quantstats-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500 space-y-3 bg-slate-950">
+          <i class="fa-solid fa-file-circle-question text-5xl text-slate-700"></i>
+          <p class="text-sm">Aucun rapport QuantStats généré pour le moment.</p>
+          <button onclick="switchTab('backtest');" class="text-xs px-4 py-2 bg-sky-600 text-white font-semibold rounded-lg shadow">
+            Configurer une simulation
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 5: TECHNICAL INDICATORS CATALOG & DOCS (30+ INDICATORS) -->
+    <!-- ============================================================ -->
+    <div id="tab-content-catalogue" class="space-y-6 hidden">
+      <div class="glass-card p-6 rounded-2xl border border-slate-800 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-book-open text-purple-400"></i> Catalogue d'Indicateurs Techniques (30+)
+          </h2>
+          <p class="text-xs text-gray-400 mt-1">
+            Tous les indicateurs intégrés dans le moteur quantitatif : formules mathématiques, paramètres par défaut et logique d'utilisation.
+          </p>
+        </div>
+
+        <div id="indicators-catalog-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Injected via app.js -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== INTERACTIVE SOLVER DETAIL MODAL ==================== -->
+  <div id="solver-detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-strategy-title" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 hidden">
+    <div class="glass-card rounded-2xl border border-slate-700 w-full max-w-5xl max-h-[90vh] overflow-y-auto custom-scrollbar p-6 space-y-5 shadow-2xl">
+      
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white" id="modal-strategy-title">Détail de la Stratégie</h3>
+            <p class="text-xs text-gray-400 font-mono" id="modal-strategy-params">Paramètres : --</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="solver-apply-detail" onclick="applyCurrentModalCombo()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-check"></i> Appliquer au Backtest
+          </button>
+          <button aria-label="Fermer le détail" onclick="closeSolverDetailModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-gray-400 hover:text-white flex items-center justify-center text-sm">
+            <i class="fa-solid fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Modal Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs font-mono">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] text-gray-500 block">Sharpe Ratio</span>
+          <span class="text-sm font-bold text-sky-400" id="modal-stat-sharpe">--</span>
+        </div>
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] text-gray-500 block">Rendement Total</span>
+          <span class="text-sm font-bold text-emerald-400" id="modal-stat-return">--%</span>
+        </div>
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] text-gray-500 block">CAGR (Annuel)</span>
+          <span class="text-sm font-bold text-purple-400" id="modal-stat-cagr">--%</span>
+        </div>
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] text-gray-500 block">Max Drawdown</span>
+          <span class="text-sm font-bold text-rose-400" id="modal-stat-drawdown">--%</span>
+        </div>
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] text-gray-500 block">Win Rate</span>
+          <span class="text-sm font-bold text-amber-400" id="modal-stat-winrate">--%</span>
+        </div>
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-[10px] text-gray-500 block">Trades Exécutés</span>
+          <span class="text-sm font-bold text-white" id="modal-stat-trades">0</span>
+        </div>
+      </div>
+
+      <!-- Modal Equity Curve (Centered Full Width) -->
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-chart-line text-sky-400"></i> Courbe de Performance Historique de cette Combinaison
+          </h4>
+          <span class="text-[10px] text-gray-500 font-mono">Stratégie vs SPY</span>
+        </div>
+        <div id="modal-plotly-container" class="w-full h-64 chart-container-center"></div>
+      </div>
+
+      <!-- Active / Traded Assets Breakdown (Quels actifs ont été gardés, vendus, etc.) -->
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+        <h4 class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group text-purple-400"></i> Répartition des Actifs (Ce qui a été acheté, gardé ou vendu)
+        </h4>
+        <div id="modal-assets-summary-container" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 text-xs">
+          <!-- Injected badges -->
+        </div>
+      </div>
+
+      <!-- Trades Executed Table for this Combo -->
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-receipt text-indigo-400"></i> Historique des Ordres Exécutés pour cette Combinaison
+          </h4>
+          <span class="text-[10px] text-gray-500" id="modal-trades-badge">0 trades</span>
+        </div>
+        <div id="modal-trades-table-container" class="max-h-60 overflow-y-auto text-xs custom-scrollbar">
+          <!-- Injected table -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Global Footer -->
+  <footer class="border-t border-slate-800 py-4 text-xs text-gray-400">
+    <div class="max-w-7xl mx-auto px-4">
+      <p>QuantBacktest · Outil éducatif de simulation de portefeuille.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

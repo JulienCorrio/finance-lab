@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projets GitHub connectés · Finance 1</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-quantlab">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block:2.5rem;">
+    <section class="ph-title" style="margin-bottom:1.5rem;">
+      <p class="eyebrow">Finance Toolkit · FinRL · Wealthfolio</p>
+      <h1>Projets GitHub, une interface</h1>
+      <p class="intro">Chaque résultat indique son projet d'origine et son état de données. Les calculs restent consultables dans ce navigateur après actualisation.</p>
+    </section>
+
+    <div id="integration-status" class="panel" role="status" aria-live="polite">Vérification des projets locaux…</div>
+
+    <section class="panel" style="margin-top:1.25rem;">
+      <h2>Finance Toolkit — simulation Monte Carlo</h2>
+      <p>Le modèle GBM officiel du dépôt Finance Toolkit utilise le dernier historique chargé. Les percentiles décrivent des scénarios simulés, pas une prévision.</p>
+      <form id="finance-form" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end;">
+        <label>Actif<input id="finance-symbol" value="ASML.AS" autocomplete="off" required></label>
+        <label>Historique<select id="finance-period"><option>1y</option><option selected>2y</option><option>5y</option><option>10y</option><option>max</option></select></label>
+        <label>Horizon<select id="finance-years"><option value="1">1 an</option><option value="2">2 ans</option><option value="3">3 ans</option><option value="5">5 ans</option></select></label>
+        <label>Trajectoires<input id="finance-paths" type="number" value="1000" min="100" max="5000" step="100"></label>
+        <button class="btn btn-hero" type="submit">Calculer</button>
+      </form>
+      <p id="finance-message" role="status" aria-live="polite" style="margin-top:1rem;"></p>
+      <div id="finance-result" hidden>
+        <div class="proof" id="finance-metrics" style="margin:1rem 0;"></div>
+        <div id="finance-chart" style="width:100%;min-height:260px;"></div>
+        <p id="finance-provenance" class="disclaimer"></p>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:1.25rem;">
+      <h2>FinRL — recherche par apprentissage par renforcement</h2>
+      <p>Le dépôt FinRL entraîne un agent PPO sur la première fenêtre chronologique puis l'évalue sur une période de test jamais utilisée pour l'entraînement. Le résultat est une simulation de recherche, sans ordre réel.</p>
+      <div id="finrl-status" role="status" aria-live="polite">Vérification de l'environnement…</div>
+      <form id="finrl-form" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end;margin-top:1rem;">
+        <label>Actifs (2 à 8 tickers séparés par des virgules)<input id="finrl-symbols" value="ASML.AS, SAP.DE, SU.PA" autocomplete="off" required></label>
+        <label>Historique<select id="finrl-period"><option value="2y">2 ans</option><option value="5y" selected>5 ans</option><option value="10y">10 ans</option></select></label>
+        <label>Pas d'entraînement<select id="finrl-timesteps"><option value="500">500</option><option value="2000" selected>2 000</option><option value="5000">5 000</option></select></label>
+        <label>Coût par rééquilibrage (pb)<input id="finrl-cost" type="number" value="10" min="0" max="100" step="1"></label>
+        <button class="btn btn-hero" type="submit">Entraîner et évaluer sur le test</button>
+      </form>
+      <p id="finrl-message" role="status" aria-live="polite" style="margin-top:1rem;"></p>
+      <div id="finrl-result" hidden>
+        <div class="proof" id="finrl-metrics" style="margin:1rem 0;"></div>
+        <p id="finrl-provenance" class="disclaimer"></p>
+        <div id="finrl-chart" style="width:100%;min-height:260px;"></div>
+        <h3>Allocation retenue à la fin du test</h3>
+        <div id="finrl-weights"></div>
+      </div>
+      <label style="display:block;margin-top:1rem;">Importer un CSV de résultats FinRL
+        <input id="finrl-file" type="file" accept=".csv,text/csv">
+      </label>
+      <div id="finrl-output" style="margin-top:.75rem;"></div>
+    </section>
+
+    <section class="panel" style="margin-top:1.25rem;">
+      <h2>Wealthfolio — portefeuille local</h2>
+      <p>Le connecteur vérifie le service local en lecture seule. Il ne lit ni ne modifie votre base de données et ne récupère pas d'identifiants.</p>
+      <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:end;">
+        <label>Adresse du serveur Wealthfolio<input id="wealthfolio-url" value="http://127.0.0.1:8088" autocomplete="url"></label>
+        <button class="btn btn-hero" type="button" id="wealthfolio-check">Tester la connexion</button>
+      </div>
+      <p id="wealthfolio-message" role="status" aria-live="polite" style="margin-top:1rem;">Aucune connexion testée.</p>
+      <label style="display:block;margin-top:1rem;">Importer un export CSV de portefeuille
+        <input id="wealthfolio-file" type="file" accept=".csv,text/csv">
+      </label>
+      <div id="wealthfolio-output" style="margin-top:.75rem;"></div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap footer-row"><p class="disclaimer">Les données personnelles Wealthfolio ne sont pas envoyées à un service externe.</p></div></footer>
+  <script src="js/site.js"></script>
+  <script>
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+    const setMessage = (id, text, bad = false) => { const node = document.getElementById(id); node.textContent = text; node.style.color = bad ? "#f87171" : ""; };
+    const formatNumber = value => Number(value).toLocaleString("fr-FR", {maximumFractionDigits:2});
+    const financeKey = (symbol, period) => `finance1:github:finance:${symbol}:${period}`;
+
+    function renderFinanceResult(result, restored = false) {
+      document.getElementById("finance-result").hidden = false;
+      const final = result.terminal_percentiles;
+      document.getElementById("finance-metrics").innerHTML = [
+        ["Cours de départ", formatNumber(result.start_price)],
+        ["Scénario médian", formatNumber(final.p50)],
+        ["Intervalle 5–95 %", `${formatNumber(final.p5)} – ${formatNumber(final.p95)}`],
+        ["Volatilité annualisée", `${formatNumber(result.annualized_volatility_pct)} %`]
+      ].map(([label, value]) => `<div class="proof-box"><span class="proof-val num">${esc(value)}</span><span class="proof-label">${esc(label)}</span></div>`).join("");
+      document.getElementById("finance-provenance").textContent = `${result.method} · ${result.paths} trajectoires · graine ${result.seed} · ${result.data_source}. ${result.data_note}`;
+      const chart = document.getElementById("finance-chart");
+      if (window.ZenCharts) {
+        window.ZenCharts.line(chart, result.fan_chart.steps.map(value => `${Math.round(value / 252 * 10) / 10}a`), [
+          {name:"P5", data:result.fan_chart.p5, color:"#f87171"},
+          {name:"Médiane", data:result.fan_chart.p50, color:"#2dd4bf"},
+          {name:"P95", data:result.fan_chart.p95, color:"#60a5fa"}
+        ]);
+      }
+      localStorage.setItem(financeKey(result.symbol, result.period), JSON.stringify(result));
+      setMessage("finance-message", restored ? `Dernier résultat Finance Toolkit restauré pour ${result.symbol}.` : `Simulation Finance Toolkit calculée et conservée pour ${result.symbol}.`);
+    }
+
+    async function loadStatuses() {
+      try {
+        const response = await fetch("/api/integrations/status");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        const f = data.finance_toolkit, r = data.finrl, w = data.wealthfolio;
+        document.getElementById("integration-status").innerHTML = `<strong>État des clones :</strong> Finance Toolkit ${f.repository_found ? "présent" : "absent"} · FinRL ${r.repository_found ? "présent" : "absent"} · Wealthfolio ${w.repository_found ? "présent" : "absent"}.`;
+        document.getElementById("finrl-status").textContent = r.runtime_ready ? "Dépôt et dépendances minimales détectés." : `Dépôt ${r.repository_found ? "présent" : "introuvable"} · environnement de calcul indisponible${r.missing_dependencies.length ? ` · à installer : ${r.missing_dependencies.join(", ")}` : ""}.`;
+        if (!r.runtime_ready && r.repository_found) {
+          document.getElementById("finrl-status").textContent += " Lancez setup-finrl.command dans le dossier Finance 1, puis redémarrez le portail.";
+        }
+        if (!f.runtime_ready) setMessage("finance-message", "Finance Toolkit n'est pas prêt. Vérifiez Python 3.12 et le chemin du dépôt.", true);
+        if (w.repository_found) setMessage("wealthfolio-message", `Code source Wealthfolio détecté. Adresse locale configurée : ${w.service_url}. Le serveur doit être démarré pour lire un état de santé.`);
+        for (const [key, targetId] of [["finance1:github:finrl:last-export","finrl-output"],["finance1:github:wealthfolio:last-export","wealthfolio-output"]]) {
+          const cachedFile = localStorage.getItem(key);
+          if (cachedFile) {
+            const saved = JSON.parse(cachedFile);
+            renderImportedCsv(targetId, saved.name, saved.rows);
+          }
+        }
+        const savedHealth = localStorage.getItem("finance1:github:wealthfolio:last-status");
+        if (savedHealth) {
+          const health = JSON.parse(savedHealth);
+          setMessage("wealthfolio-message", `${health.connected ? "Connexion précédente réussie" : "Connexion précédente indisponible"} · ${health.message}`);
+        }
+        const savedFinrl = localStorage.getItem("finance1:github:finrl:last-result");
+        if (savedFinrl) renderFinrlResult(JSON.parse(savedFinrl), true);
+        const saved = localStorage.getItem(financeKey(document.getElementById("finance-symbol").value.trim().toUpperCase(), document.getElementById("finance-period").value));
+        if (saved) renderFinanceResult(JSON.parse(saved), true);
+      } catch (error) {
+        document.getElementById("integration-status").textContent = `Impossible de lire l'état des projets : ${error.message}`;
+      }
+    }
+
+    document.getElementById("finance-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const symbol = document.getElementById("finance-symbol").value.trim().toUpperCase();
+      const period = document.getElementById("finance-period").value;
+      setMessage("finance-message", `Chargement des cours et calcul des scénarios pour ${symbol}…`);
+      try {
+        const response = await fetch("/api/integrations/finance/monte-carlo", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({
+            symbol, period, exact: exactSelection && symbol === initialSymbol,
+            years:Number(document.getElementById("finance-years").value), paths:Number(document.getElementById("finance-paths").value), seed:42
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        renderFinanceResult(result);
+      } catch (error) { setMessage("finance-message", `Calcul impossible : ${error.message}`, true); }
+    });
+
+    function renderFinrlResult(result, restored = false) {
+      const metrics = result.metrics || {};
+      document.getElementById("finrl-result").hidden = false;
+      document.getElementById("finrl-metrics").innerHTML = [
+        ["CAGR test PPO", `${formatNumber(metrics.test_cagr_pct)} %`],
+        ["CAGR équipondéré", `${formatNumber(metrics.equal_weight_cagr_pct)} %`],
+        ["Volatilité du test", `${formatNumber(metrics.test_volatility_pct)} %`],
+        ["Ratio de Sharpe", formatNumber(metrics.test_sharpe)],
+        ["Drawdown maximum", `${formatNumber(metrics.test_max_drawdown_pct)} %`],
+        ["Rotation quotidienne moyenne", `${formatNumber(metrics.average_daily_turnover_pct)} %`]
+      ].map(([label, value]) => `<div class="proof-box"><span class="proof-val num">${esc(value)}</span><span class="proof-label">${esc(label)}</span></div>`).join("");
+      document.getElementById("finrl-provenance").textContent = `${result.engine} · entraînement ${result.train_start}–${result.train_end} · test hors-échantillon ${result.test_start}–${result.test_end} · ${result.timesteps} pas · ${result.data_source}. ${result.data_note}`;
+      if (window.ZenCharts && result.chart) {
+        window.ZenCharts.line(document.getElementById("finrl-chart"), result.chart.dates, [
+          {name:"Agent PPO FinRL", data:result.chart.strategy_nav, color:"#2dd4bf"},
+          {name:"Équipondéré", data:result.chart.equal_weight_nav, color:"#60a5fa"}
+        ]);
+      }
+      const rows = Object.entries(result.weights || {}).map(([symbol, weight]) => `<tr><td>${esc(symbol)}</td><td>${esc(formatNumber(weight))} %</td></tr>`).join("");
+      document.getElementById("finrl-weights").innerHTML = `<table><thead><tr><th>Actif</th><th>Poids final (%)</th></tr></thead><tbody>${rows || "<tr><td colspan='2'>Aucune allocation calculée.</td></tr>"}</tbody></table>`;
+      localStorage.setItem("finance1:github:finrl:last-result", JSON.stringify(result));
+      setMessage("finrl-message", restored ? `Dernier résultat FinRL restauré · test sur ${result.test_points} observations.` : `Résultat FinRL calculé et conservé · test sur ${result.test_points} observations.`);
+    }
+
+    document.getElementById("finrl-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const symbols = [...new Set(document.getElementById("finrl-symbols").value.split(",").map(value => value.trim().toUpperCase()).filter(Boolean))];
+      setMessage("finrl-message", `Chargement de l'historique et entraînement FinRL pour ${symbols.join(", ")}…`);
+      try {
+        const response = await fetch("/api/integrations/finrl/research", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({symbols, period:document.getElementById("finrl-period").value, timesteps:Number(document.getElementById("finrl-timesteps").value), transaction_cost_bps:Number(document.getElementById("finrl-cost").value), seed:42})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        renderFinrlResult(result);
+      } catch (error) { setMessage("finrl-message", `Calcul FinRL indisponible : ${error.message}`, true); }
+    });
+
+    document.getElementById("wealthfolio-check").addEventListener("click", async () => {
+      const base = document.getElementById("wealthfolio-url").value.trim();
+      setMessage("wealthfolio-message", "Vérification du serveur local…");
+      try {
+        const response = await fetch(`/api/integrations/wealthfolio?base_url=${encodeURIComponent(base)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || `HTTP ${response.status}`);
+        setMessage("wealthfolio-message", `${result.connected ? "Connecté" : "Non connecté"} · ${result.message}`);
+        localStorage.setItem("finance1:github:wealthfolio:last-status", JSON.stringify(result));
+      } catch (error) { setMessage("wealthfolio-message", `Connexion impossible : ${error.message}`, true); }
+    });
+
+    function renderImportedCsv(targetId, name, rows) {
+      const output = document.getElementById(targetId);
+      const tableRows = Array.isArray(rows) ? rows : [];
+      output.replaceChildren();
+      const summary = document.createElement("p");
+      summary.textContent = `${name} · ${Math.max(0, tableRows.length - 1)} lignes enregistrées. Aperçu limité à 100 lignes.`;
+      output.appendChild(summary);
+      const pre = document.createElement("pre");
+      pre.style.cssText = "white-space:pre-wrap;overflow:auto;max-height:18rem";
+      pre.textContent = tableRows.join("\n");
+      output.appendChild(pre);
+    }
+    function importCsv(fileInput, targetId, storageKey) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = String(reader.result).split(/\r?\n/).filter(Boolean).slice(0, 101);
+        localStorage.setItem(storageKey, JSON.stringify({name:file.name, rows}));
+        renderImportedCsv(targetId, file.name, rows);
+      };
+      reader.onerror = () => document.getElementById(targetId).textContent = "Lecture du fichier impossible.";
+      reader.readAsText(file);
+    }
+    document.getElementById("finrl-file").addEventListener("change", event => importCsv(event.target, "finrl-output", "finance1:github:finrl:last-export"));
+    document.getElementById("wealthfolio-file").addEventListener("change", event => importCsv(event.target, "wealthfolio-output", "finance1:github:wealthfolio:last-export"));
+    const initialParams = new URLSearchParams(window.location.search);
+    const initialSymbol = (initialParams.get("symbol") || "").trim().toUpperCase();
+    const exactSelection = initialParams.get("exact") === "1";
+    if (initialSymbol) document.getElementById("finance-symbol").value = initialSymbol;
+    loadStatuses();
+    if (initialSymbol) document.getElementById("finance-form").requestSubmit();
+  </script>
+</body>
+</html>

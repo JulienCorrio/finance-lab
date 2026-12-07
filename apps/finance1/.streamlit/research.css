@@ -1,0 +1,68 @@
+:root { color-scheme: dark; }
+
+[data-testid="stHeader"] { background: rgb(19 23 21 / 78%); backdrop-filter: blur(18px); }
+[data-testid="stSidebar"] { border-right: 1px solid #343c38; }
+[data-testid="stMainBlockContainer"] { max-width: 88rem; padding-top: 3.25rem; }
+
+.research-hero {
+  margin-bottom: .85rem;
+  padding: clamp(1.25rem, 3.4vw, 2.8rem);
+  border: 1px solid #343c38;
+  border-radius: 1.65rem;
+  background: radial-gradient(ellipse at 92% 10%, #243a32, transparent 53%), #1b201e;
+}
+.research-hero .research-label {
+  margin: 0 0 .55rem;
+  color: #54dfc3;
+  font-size: .82rem;
+  font-weight: 650;
+}
+.research-hero h1 {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.9rem, 6vw, 3.65rem);
+  font-weight: 660;
+  letter-spacing: -.055em;
+  line-height: 1.02;
+}
+.research-hero p { margin: .75rem 0 1.1rem; color: #aab4af; }
+.research-hero a {
+  display: inline-flex;
+  align-items: center;
+  padding: .5rem .85rem;
+  border: 1px solid #48524e;
+  border-radius: 999px;
+  color: #f3f6f4;
+  text-decoration: none;
+}
+.research-hero a:hover { color: #54dfc3; }
+[data-testid="stTabs"] [role="tablist"] {
+  padding: .28rem;
+  gap: .25rem;
+  background: #101312;
+  border: 1px solid #343c38;
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+}
+[data-testid="stTabs"] [role="tab"] {
+  padding: .38rem .73rem;
+  border-radius: 999px;
+  color: #aab4af;
+  height: auto;
+  min-height: 2rem;
+}
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: #54dfc3; color: #10251f; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] p { color: inherit; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"], [data-testid="stTabs"] [data-baseweb="tab-border"] { display: none; }
+[data-testid="stMetric"], [data-testid="stExpander"] {
+  background: #1b201e;
+  border: 1px solid #343c38;
+  border-radius: 1rem;
+  padding: .7rem .85rem;
+}
+:is(.stButton, .stFormSubmitButton, .stDownloadButton) button { border-radius: 999px; }
+:is(.stButton, .stFormSubmitButton) [data-testid$="Primary"] { color: #10251f; }
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding-inline: 1rem; }
+}

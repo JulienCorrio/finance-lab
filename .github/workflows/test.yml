@@ -1,0 +1,26 @@
+name: Tests Finance Lab
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - run: python -m pip install 'pytest>=8,<10' 'httpx>=0.28,<1'
+      - run: python -m pytest -q
+      - run: |
+          node --check workspace_assets/workspace.js
+          node --check apps/finance1/zen_europe/static/js/site.js
+          node --check apps/finance2/static/app.js

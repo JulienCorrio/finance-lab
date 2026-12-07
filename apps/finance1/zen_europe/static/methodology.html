@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Methodology & Falsification · Zen Europe</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-method">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow">Méthode et limites</p>
+      <h1>Ce que le projet vérifie réellement</h1>
+      <p class="intro">
+        Cette page sépare les fonctions présentes des validations qui restent à construire. Le projet contient des outils de calcul et des scénarios ; il ne contient pas de preuve d’un historique institutionnel audité.
+      </p>
+    </div>
+
+    <!-- 4 PILLARS -->
+    <div class="journey" style="margin-bottom: 3rem;">
+      <article class="jstep">
+        <div class="jtext">
+          <p class="case-num">État 01</p>
+          <h2>Historique de marché</h2>
+          <p>
+            Les simulations de portefeuille et de backtest utilisent des séries synthétiques de démonstration. La récupération Yahoo Finance est utilisée par certains outils lorsqu’elle répond, mais elle ne fournit pas à elle seule des fondamentaux point-in-time ni les titres radiés.
+          </p>
+        </div>
+        <div class="jcard">
+          <h4 style="color:var(--brand-primary); margin-bottom:0.5rem;">Limite investisseur</h4>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+            Pas d’archive des sociétés radiées, de dates de publication comptables ou d’identifiants historiques : le biais de survivance et l’antériorité des données ne sont pas neutralisés.
+          </p>
+        </div>
+      </article>
+
+      <article class="jstep">
+        <div class="jtext">
+          <p class="case-num">État 02</p>
+          <h2>Prévention du look-ahead</h2>
+          <p>
+            Le dépôt ne dispose pas d’un contrôle de troncature physique bit-à-bit sur un entrepôt de données point-in-time. Les tests actuels vérifient surtout le fonctionnement des endpoints et des calculs de démonstration.
+          </p>
+        </div>
+        <div class="jcard">
+          <h4 style="color:var(--brand-primary); margin-bottom:0.5rem;">À construire</h4>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+            Ajouter un test automatisé avec données coupées à la date T, rapports publiés avec leur délai réel, et assertions qui détectent un signal futur.
+          </p>
+        </div>
+      </article>
+
+      <article class="jstep">
+        <div class="jtext">
+          <p class="case-num">État 03</p>
+          <h2>Validation hors échantillon</h2>
+          <p>
+            Il n’existe pas de partition témoin verrouillée ni de journal de versions prouvant que les paramètres ont été définis avant l’évaluation. Les sorties synthétiques ne doivent pas être qualifiées de test walk-forward.
+          </p>
+        </div>
+        <div class="jcard">
+          <h4 style="color:var(--brand-primary); margin-bottom:0.5rem;">À construire</h4>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+            Séparer développement, validation et test final, conserver les essais de paramètres et publier les résultats après frais sur une période jamais utilisée pour le réglage.
+          </p>
+        </div>
+      </article>
+
+      <article class="jstep">
+        <div class="jtext">
+          <p class="case-num">État 04</p>
+          <h2>Exécution et coûts</h2>
+          <p>
+            Le portefeuille papier est une fixture locale. Il ne transmet aucun ordre à un courtier et ne simule pas une exécution à l’ouverture avec carnet, liquidité ou frais réellement observés.
+          </p>
+        </div>
+        <div class="jcard">
+          <h4 style="color:var(--brand-primary); margin-bottom:0.5rem;">Limite investisseur</h4>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+            Toute décision d’investissement exige des cours ajustés, un benchmark licencié, des hypothèses de coûts documentées et une réplication indépendante.
+          </p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Évaluation externe : outil de recherche en démonstration, pas un track record audité ni un produit d’investissement validé.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

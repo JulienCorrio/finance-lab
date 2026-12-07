@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Portfolio · Zen Europe Fund</title>
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="sec-overview">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="topbar">
+    <div class="wrap topbar-row">
+      <a class="brand" href="index.html">
+        <span class="zen-mark" aria-hidden="true">Z</span><span class="brand-name">Zen Europe</span>
+      </a>
+      <nav class="sections" aria-label="Outils">
+        <a href="research.html">Recherche</a>
+        <a href="backtest-v1.html">Backtest</a>
+        <a href="quant-lab.html">Quant Lab</a>
+        <details class="section-menu">
+          <summary>Plus <span aria-hidden="true">⌄</span></summary>
+          <div class="section-menu-list">
+            <a href="/">Espace Finance</a>
+            <a href="/simulations/">Simulations historiques</a>
+            <a href="monitor.html">Suivi des cours</a>
+            <a href="overview.html">Portefeuille papier</a>
+            <a href="activity.html">Transactions papier</a>
+            <a href="brief.html">Brief de marché</a>
+            <a href="cases.html">Études de cas</a>
+            <a href="factsheet.html">Fiche stratégie</a>
+            <a href="methodology.html">Méthodologie</a>
+            <a href="integrations.html">Connecteurs</a>
+            <a href="/advanced">Analyse avancée ↗</a>
+          </div>
+        </details>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" data-palette-open aria-label="Rechercher une page ou une action" title="Rechercher (⌘ K / Ctrl K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+        </button>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Activer le thème clair" title="Changer de thème">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" style="padding-block: 2.5rem;">
+    <div class="ph-title" style="margin-bottom: 2rem;">
+      <p class="eyebrow">Portefeuille papier · données de démonstration</p>
+      <h1>Zen Europe Fund</h1>
+      <p class="intro">
+        Exemple de portefeuille fourni avec le projet. Les prix et opérations ne proviennent pas d'un compte connecté ni de cotations en direct.
+      </p>
+    </div>
+
+    <!-- METRICS CARDS -->
+    <div class="proof" style="margin-bottom: 2rem;">
+      <div class="proof-box">
+        <span class="proof-val num" id="portfolio-nav">—</span>
+        <span class="proof-label">Valeur nette de l’exemple (base €100 000)</span>
+      </div>
+      <div class="proof-box">
+        <span class="proof-val num" id="portfolio-return">—</span>
+        <span class="proof-label">Rendement depuis <span class="num" id="portfolio-date">—</span></span>
+      </div>
+      <div class="proof-box">
+        <span class="proof-val num" id="portfolio-alpha">—</span>
+        <span class="proof-label">Écart de rendement indicatif</span>
+      </div>
+      <div class="proof-box">
+        <span class="proof-val num" id="portfolio-count">—</span>
+        <span class="proof-label">Titres dans l'exemple</span>
+      </div>
+    </div>
+    <p id="portfolio-data-note" class="disclaimer" role="status" aria-live="polite">Chargement des données…</p>
+
+    <!-- HOLDINGS TABLE -->
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2>Actifs du portefeuille d’exemple</h2>
+        <a class="btn btn-hero-ghost" href="activity.html" style="font-size:0.8rem; padding:0.35rem 0.75rem;">View Trade History →</a>
+      </div>
+      <div class="table-wrap">
+        <table class="zen-table" id="holdings-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Company</th>
+              <th>Country</th>
+              <th>Sector</th>
+              <th>Weight</th>
+              <th>Entry Price</th>
+              <th>Prix d’exemple</th>
+              <th>Market Value</th>
+              <th>Unrealized P&L</th>
+            </tr>
+          </thead>
+          <tbody id="holdings-tbody">
+            <!-- Populated via API -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SECTOR ALLOCATION -->
+    <div class="panel">
+        <h2>Répartition sectorielle</h2>
+      <div id="sector-chart-container" style="width:100%; height:260px;"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-row">
+      <p class="disclaimer">Zen Europe · Paper portfolios for research. Not investment advice.</p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      fetch("/api/portfolio/summary")
+        .then(res => res.json())
+        .then(data => {
+          const tbody = document.getElementById("holdings-tbody");
+          tbody.innerHTML = "";
+          (data.holdings || []).forEach(h => {
+            const tr = document.createElement("tr");
+            const pnlClass = h.pnl >= 0 ? "pos" : "neg";
+            const sign = h.pnl >= 0 ? "+" : "";
+            tr.innerHTML = `
+              <td><a href="research.html?ticker=${h.symbol}" style="font-weight:700; color:var(--brand-primary);">${h.symbol}</a></td>
+              <td>${h.name}</td>
+              <td>${h.country}</td>
+              <td>${h.sector}</td>
+              <td class="num">${h.weight_pct}%</td>
+              <td class="num">€${h.entry_price.toFixed(2)}</td>
+              <td class="num">€${h.current_price.toFixed(2)}</td>
+              <td class="num">€${h.market_value.toLocaleString()}</td>
+              <td class="delta ${pnlClass}">${sign}€${h.pnl.toFixed(2)} (${sign}${h.pnl_pct}%)</td>
+            `;
+            tbody.appendChild(tr);
+          });
+
+          document.getElementById("portfolio-nav").textContent = `€${Number(data.current_nav).toLocaleString("fr-FR", {maximumFractionDigits:0})}`;
+          document.getElementById("portfolio-return").textContent = `${Number(data.total_return_pct).toFixed(2)} %`;
+          document.getElementById("portfolio-alpha").textContent = `${Number(data.alpha_pct) >= 0 ? "+" : ""}${Number(data.alpha_pct).toFixed(2)} %`;
+          document.getElementById("portfolio-date").textContent = data.inception_date || "—";
+          document.getElementById("portfolio-count").textContent = String(data.holdings_count ?? data.holdings?.length ?? 0);
+          document.getElementById("portfolio-data-note").textContent = data.data_note || "Source de données non précisée.";
+
+          // Render the sector breakdown without relying on a remote chart library.
+          const chartDom = document.getElementById('sector-chart-container');
+          if (chartDom) {
+            const sectors = Object.keys(data.sector_allocation);
+            const values = Object.values(data.sector_allocation);
+            window.ZenCharts.bars(chartDom, sectors.map((sector, index) => ({name: sector, value: values[index]})));
+          }
+        })
+        .catch(error => {
+          document.getElementById("portfolio-data-note").textContent = `Données du portefeuille indisponibles : ${error.message}`;
+          document.getElementById("holdings-tbody").innerHTML = '<tr><td colspan="9">Aucune donnée reçue de l’API du portefeuille.</td></tr>';
+          document.getElementById("sector-chart-container").textContent = "Répartition indisponible.";
+        });
+    });
+  </script>
+</body>
+</html>
