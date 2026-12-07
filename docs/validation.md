@@ -21,6 +21,8 @@ La suite locale a passé 172 tests et le test réseau explicitement lancé a ré
 | Intégrations | Statuts, validation des paramètres, cas d’échec et produits de sortie. Kronos, FinRL et Finance Toolkit ont aussi été exécutés sur des cours réels lors de la validation des modules |
 | Interface | Parcours Chromium en 1 440 px et 390 px, clavier, sélection, téléchargement, mises en page principales et navigation |
 
-Wealthfolio ne répondait pas sur son port local. La vérification réelle reste à faire avec l’instance Wealthfolio démarrée. Les fournisseurs utilisant des clés privées sont couverts par les tests des contrôles et des contrats, avec une validation en compte réel à réaliser lorsque les clés sont disponibles. Le lanceur Windows et les jobs GitHub Actions sont inclus et devront être exécutés sur leurs plateformes respectives.
+GitHub Actions a exécuté la suite locale et les contrôles JavaScript sous Linux avec Python 3.11 et 3.12. [Résultats GitHub Actions](https://github.com/JulienCorrio/finance-lab/actions/workflows/test.yml)
+
+Wealthfolio ne répondait pas sur son port local. La vérification réelle reste à faire avec l’instance Wealthfolio démarrée. Les fournisseurs utilisant des clés privées sont couverts par les tests des contrôles et des contrats. Ils restent à valider avec un compte réel. Le lanceur Windows reste à tester sur Windows.
 
 Le niveau de test porte sur les parcours et méthodes ci-dessus. Les combinaisons exhaustives de dates, marchés, solveurs et réglages ne sont pas couvertes.
